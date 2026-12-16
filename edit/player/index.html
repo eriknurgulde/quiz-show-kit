@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Edit preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#0E0A24;--panel:#1B1446;--panel2:#150f3c;--edge:#3a2f86;--hi:#7D6CFF;--gold:#FFC93C;--cream:#FFF4DC;--muted:#8E86C9;--pink:#FF5CCD;--red:#FF4D6D}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--cream);font:13px system-ui,sans-serif}
+#app{display:grid;grid-template-columns:1fr 340px;height:100vh}
+#main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:8px 8px 6px 10px;gap:6px}
+#stage{flex:1;min-height:120px;display:flex;justify-content:center;align-items:center;position:relative}
+#c{max-width:100%;max-height:100%;aspect-ratio:16/9;background:#000;border-radius:8px;display:block}
+#curnote{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;max-width:90%;background:rgba(14,10,36,.85);color:var(--pink);font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid var(--pink);pointer-events:none}
+#curnote:empty{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{background:var(--panel);color:var(--cream);border:1px solid var(--edge);border-radius:7px;padding:5px 9px;cursor:pointer;font:inherit;white-space:nowrap}
+button:hover{border-color:var(--hi)}
+button.on{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+button.big{font-weight:700;padding:6px 14px}
+button.note{border-color:var(--pink);color:var(--pink)}
+button.cut{border-color:var(--red);color:#ffb3c0}
+.sep{width:1px;height:22px;background:var(--edge);margin:0 2px}
+#seek{flex:1;min-width:160px;accent-color:var(--gold)}
+#t{font:700 14px Consolas,monospace;min-width:92px}
+label{display:flex;gap:5px;align-items:center;color:var(--muted);font-size:12px}
+.k{color:var(--muted);font-size:11px}
+#tlwrap{flex:none}
+#tl{width:100%;display:block;border-radius:8px;cursor:crosshair}
+#selinfo{color:var(--muted);font-size:12px;margin-left:auto}
+#msg{color:var(--muted);font-size:11px}
+/* side panel */
+#side{background:var(--panel2);border-left:1px solid var(--edge);display:flex;flex-direction:column;min-height:0}
+#tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--edge)}
+#tabs button{flex:1;padding:5px 4px;font-size:12px}
+.pane{display:none;overflow:auto;padding:8px;flex:1;min-height:0}
+.pane.show{display:block}
+.pane .sum{color:var(--gold);font-size:12px;margin-bottom:6px}
+.pane .it{display:flex;gap:3px;margin-bottom:4px}
+.pane .it button{font-size:12px;padding:3px 7px}
+.pane .it.sel button{border-color:var(--gold)}
+.pane .it input{background:var(--bg);color:var(--cream);border:1px solid var(--edge);border-radius:6px;padding:2px 4px}
+#volbox{display:none;position:fixed;inset:0;background:rgba(5,3,15,.55);z-index:10;align-items:center;justify-content:center}
+#volcard{background:#0f2440;border:1px solid #5CC8FF;border-radius:12px;padding:14px;width:min(460px,92vw)}
+#slowbox{display:none;position:fixed;inset:0;background:rgba(5,3,15,.35);z-index:10;align-items:flex-end;justify-content:center;padding-bottom:6vh}
+#slowcard{background:#0b2a33;border:1px solid #36D6E7;border-radius:12px;padding:14px;width:min(560px,94vw)}
+#slowcard .sv{font:700 18px Consolas,monospace;color:#36D6E7;min-width:96px;text-align:right}
+#volval{font:700 22px Consolas,monospace;color:#5CC8FF}
+.pane .it button.nt{flex:1;text-align:left;white-space:normal;border-color:var(--pink)}
+.pane .ev button{display:block;width:100%;text-align:left;margin-bottom:4px;font-size:12px}
+.pane h4{margin:10px 0 6px;color:var(--muted);font-weight:600;font-size:12px}
+#marks button{font-size:12px;padding:3px 7px;margin:0 3px 4px 0}
+.help{color:var(--muted);font-size:12px;line-height:1.6}
+.help b{color:var(--cream)}
+/* note popup over the video */
+#notebox{display:none;position:fixed;inset:0;background:rgba(5,3,15,.55);z-index:10;align-items:center;justify-content:center}
+#notecard{background:#22114a;border:1px solid var(--pink);border-radius:12px;padding:14px;width:min(640px,92vw);box-shadow:0 10px 40px #000a}
+#notewhen{color:var(--pink);font-weight:700}
+#notetext{width:100%;min-height:70px;margin:10px 0;background:var(--bg);color:var(--cream);border:1px solid var(--pink);border-radius:8px;padding:8px;font:14px system-ui;resize:vertical}
+#notecard .chip{border-color:var(--pink);font-size:12px;padding:3px 8px;margin:0 4px 4px 0}
+</style></head><body>
+<div id="app">
+ <div id="main">
+  <div id="stage"><canvas id="c" width="1920" height="1080"></canvas><div id="curnote"></div></div>
+  <div class="bar">
+    <button id="play" class="big">▶ Play</button>
+    <button data-d="-10">−10</button><button data-d="-3">−3</button><button data-d="3">+3</button><button data-d="10">+10</button>
+    <span id="t">0:00</span>
+    <input id="seek" type="range" min="0" max="100000" step="0.1" value="0">
+    <span class="rates" title="Speed (S = 1× ↔ 2×)"><button data-rate="1" class="on">1×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2× <span class="k">S</span></button></span>
+    <label>🔊 <input id="vol" type="range" min="0" max="1" step="0.05" value="0.9" style="width:80px"></label>
+    <label><input id="raw" type="checkbox"> original</label>
+    <span class="sep"></span><button id="bsave" title="Ctrl+S: extra backup copy">💾 Save <span class="k">Ctrl+S</span></button><span id="savestate" class="k"></span>
+  </div>
+  <div class="bar">
+    <button id="bhost" class="big" title="H: adds the cam for 5 s from the playhead (or over the selected part)">🎥 Host <span class="k">H</span></button>
+    <button id="bnote" class="note big">📝 Note <span class="k">N</span></button>
+    <span class="sep"></span>
+    <button id="bcut" class="cut">✂ Cut <span class="k">X</span></button>
+    <button id="bmute">🔇 Mute <span class="k">M</span></button>
+    <button id="bvol">🔉 Volume <span class="k">V</span></button>
+    <button id="bslow" title="L: slow-mo on the selected part (or open the slow-mo under the playhead)">🐢 Slow-mo <span class="k">L</span></button>
+    <button id="bback">↩ Give back <span class="k">R</span></button>
+    <button id="bclear">Clear <span class="k">Esc</span></button>
+    <span class="sep"></span>
+    <button id="bundo" title="Ctrl+Z">↶</button><button id="bredo" title="Ctrl+Shift+Z">↷</button>
+    <span class="sep"></span>
+    <span class="k">zoom</span>
+    <button data-span="10">10s</button><button data-span="30">30s</button><button data-span="60" class="on">1m</button><button data-span="300">5m</button><button data-span="1200">20m</button>
+    <label><input id="showcuts" type="checkbox"> don't skip cut parts</label>
+    <label title="timeline without the cut parts: only what will be in the episode"><input id="hidecuts" type="checkbox" checked autocomplete="off"> hide cut parts</label>
+    <span id="selinfo"></span>
+  </div>
+  <div id="tlwrap">
+    <canvas id="tl"></canvas>
+    <div class="bar" style="margin-top:4px"><input id="tlscroll" type="range" min="0" max="6900" step="0.1" value="0" style="flex:1;accent-color:#7D6CFF">
+      <label title="by default the timeline follows the video"><input id="nofollow" type="checkbox"> don't follow the video</label>
+      <span id="msg">Loading…</span></div>
+  </div>
+ </div>
+ <div id="side">
+  <div id="tabs"><button data-tab="pnotes" class="on">📝 Notes</button><button data-tab="psfx">💥 Sounds</button><button data-tab="pedits">✂ Edits</button><button data-tab="pcam">🎥 Camera</button><button data-tab="phelp">?</button></div>
+  <div id="pnotes" class="pane show"><div id="notes"></div></div>
+  <div id="psfx" class="pane">
+    <div class="help" style="margin-bottom:6px">"+ here" puts the sound at the current second. On the lane 💥 SOUNDS a sound can be dragged; click = choose, Delete = delete.</div>
+    <div id="sfxplaced"></div>
+    <h4>Sounds from the game</h4><div id="sfxlib"></div>
+  </div>
+  <div id="pedits" class="pane"><div id="edits"></div></div>
+  <div id="pcam" class="pane">
+    <h4>Jump to</h4><div id="ev" class="ev"></div>
+    <h4>🎥 Host on screen</h4><p class="k"><b>H</b> = adds the cam for 5 s from the playhead (or over the selected part); the ends of the gold bar on the timeline can be dragged. On the video: drag the cam to move it, a corner = size (Shift = free aspect).</p><div id="hostparts"></div>
+  </div>
+  <div id="phelp" class="pane help">
+    <b>Space</b> play/pause · <b>← →</b> ±3 s<br>
+    <b>Click</b> on the timeline = jump<br>
+    <b>Drag</b> on the ruler = select everything, on a lane = voice<br>
+    <b>N</b> note (on the selection or at the current second)<br>
+    <b>X</b> cut · <b>M</b> mute · <b>R</b> give back (and clear volume)<br>
+    <b>V</b> volume of the selected part · click a lane name = volume of the whole lane<br>
+    <b>💥 Sounds</b>: "+ here" at the current second, drag on the lane, <b>Delete</b> delete<br>
+    <b>Ctrl+Z / Ctrl+Shift+Z</b> undo / redo<br>
+    The timeline follows the video; the "don't follow" box under it turns this off<br>
+    All edits <b>save themselves</b> on every change. <b>💾 / Ctrl+S</b>: also makes a backup copy<br>
+    <b>Wheel</b> scroll · <b>Ctrl+wheel</b> zoom
+  </div>
+ </div>
+</div>
+<div id="notebox"><div id="notecard">
+  <div>📝 Note · <span id="notewhen"></span></div>
+  <textarea id="notetext" placeholder="What to do here? Enter = save, Shift+Enter = new line, Esc = cancel"></textarea>
+  <div><button class="chip" data-chip="🔍 zoom on">🔍 zoom</button><button class="chip" data-chip="💥 sound:">💥 sound</button><button class="chip" data-chip="🎙 host:">🎙 host</button><button class="chip" data-chip="😂 reaction">😂 reaction</button><button class="chip" data-chip="🐢 slower">🐢 slow-mo</button><button class="chip" data-chip="⏩ faster">⏩ faster</button><button class="chip" data-chip="🔁 repeat">🔁 repeat</button><button class="chip" data-chip="🖼 meme:">🖼 meme</button></div>
+  <div class="bar" style="justify-content:flex-end;margin-top:8px"><button id="notedel" class="cut" style="margin-right:auto">🗑 Delete note</button><button id="notecancel">Cancel</button><button id="notesave" class="on">Save</button></div>
+</div></div>
+<div id="slowbox"><div id="slowcard">
+  <div>🐢 Slow-mo · <b id="slowwhat"></b></div>
+  <div class="help" style="margin-top:4px">The part loops: adjust and hear it at once. Clicking the blue slow-mo bar on the timeline opens this window again.</div>
+  <div class="bar" style="margin:12px 0 4px"><span class="k" style="width:92px">Speed</span><span class="k">slower</span><input id="slowrate" type="range" min="0.25" max="0.95" step="0.05" style="flex:1;accent-color:#36D6E7"><span class="k">faster</span><span id="slowrv" class="sv"></span></div>
+  <div class="bar"><span class="k" style="width:92px"></span><button data-srate="0.4">×0.4</button><button data-srate="0.5">×0.5</button><button data-srate="0.6">×0.6</button><button data-srate="0.7">×0.7</button><button data-srate="0.8">×0.8</button></div>
+  <div class="bar" style="margin:14px 0 4px"><span class="k" style="width:92px">Voice</span><span class="k">deeper</span><input id="slowpitch" type="range" min="-24" max="0" step="1" style="flex:1;accent-color:#36D6E7"><span class="k">normal</span><span id="slowpv" class="sv"></span></div>
+  <div class="bar"><span class="k" style="width:92px"></span><button data-spitch="-18">−18</button><button data-spitch="-12">−12 (octave)</button><button data-spitch="-7">−7</button><button data-spitch="-4">−4</button><button data-spitch="0">0</button></div>
+  <div class="bar" style="margin-top:10px"><button id="slowplay">▶/❚❚ <span class="k">Space</span></button>
+    <span class="k">←/→ speed · ↑/↓ voice · Enter = save · Esc = cancel</span></div>
+  <div class="bar" style="justify-content:flex-end;margin-top:10px"><button id="slowdel" class="cut">Delete slow-mo</button><button id="slowcancel">Cancel</button><button id="slowsave" class="on">Save</button></div>
+</div></div>
+<div id="volbox"><div id="volcard">
+  <div>🔉 Volume · <b id="volwhat"></b></div>
+  <div class="help" style="margin-top:4px">The part loops: move the slider and hear the difference at once. The waveform on the timeline changes with it.</div>
+  <div class="bar" style="margin:12px 0 4px"><span class="k">quieter</span><input id="volrange" type="range" min="-30" max="15" step="1" value="0" style="flex:1;accent-color:#5CC8FF"><span class="k">louder</span><span id="volval">0 dB</span></div>
+  <div style="text-align:right;color:#5CC8FF;font-weight:600;margin-bottom:8px" id="volsay">as recorded</div>
+  <div class="bar"><button data-vdb="-20">−20</button><button data-vdb="-12">−12</button><button data-vdb="-6">−6</button><button data-vdb="-3">−3</button><button data-vdb="0">0</button><button data-vdb="3">+3</button><button data-vdb="6">+6</button><button data-vdb="10">+10</button></div>
+  <div class="bar" style="margin-top:10px"><button id="volplay">▶/❚❚ <span class="k">Space</span></button><label><input id="volloop" type="checkbox" checked> repeat the part</label>
+    <span class="k">← → 1 dB · Enter = save · Esc = cancel</span></div>
+  <div class="bar" style="justify-content:flex-end;margin-top:10px"><button id="volreset">Reset (0)</button><button id="volcancel">Cancel</button><button id="volsave" class="on">Save</button></div>
+</div></div>
+<video id="v" src="/video.mp4" muted preload="auto" playsinline style="display:none"></video>
+<audio id="a" src="/mix.m4a" preload="auto"></audio>
+<script>
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('show', p.id === b.dataset.tab));
+});
+document.getElementById('volbox').addEventListener('mousedown', e => { if (e.target.id === 'volbox') document.getElementById('volcancel').click(); });
+document.getElementById('slowbox').addEventListener('mousedown', e => { if (e.target.id === 'slowbox') document.getElementById('slowcancel').click(); });
+document.getElementById('notebox').addEventListener('mousedown', e => { if (e.target.id === 'notebox') document.getElementById('notecancel').click(); });
+</script>
+<script src="/player.js"></script>
+<script src="/timeline.js"></script>
+<script src="/hostcam.js"></script>
+<script src="/fx.js"></script>
+</body></html>

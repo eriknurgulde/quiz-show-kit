@@ -1,0 +1,13 @@
+{
+  "_help": "Look, language and rules of this game. Everything is optional; see the README config reference.",
+  "logo": "QUIZ",
+  "logo2": "NIGHT",
+  "group": "THE CREW",
+  "winnerLine": "SMARTEST IN {group}",
+  "lang": "en",
+  "theme": "classic",
+  "dailyDouble": {
+    "name": "DOUBLE",
+    "icon": "★"
+  }
+}

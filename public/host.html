@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>{{host.title}}</title>
+<link rel="stylesheet" href="/public/style.css">
+<style>
+  body { padding: 16px; font-size: 15px; }
+  .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .top h1 { font-family: var(--display); font-size: 22px; color: var(--gold); margin-right: auto; }
+  .layout { display: grid; grid-template-columns: minmax(520px, 1.15fr) minmax(380px, 1fr) 330px; gap: 14px; align-items: start; }
+  .panel { background: var(--night); border-radius: 16px; padding: 14px; }
+  .panel h2 { font-family: var(--mono); font-size: 12px; letter-spacing: .2em; color: var(--sky); margin-bottom: 10px; text-transform: uppercase; }
+  .btn { padding: 9px 14px; border-radius: 10px; background: var(--btn); border: 1px solid var(--edge-soft); font-weight: 700; }
+  .btn:hover { filter: brightness(1.2); } .btn:disabled { opacity: .35; cursor: default; }
+  .btn.gold { background: var(--gold); color: var(--on-gold); border: 0; } .btn.mint { background: var(--mint); color: var(--on-gold); border: 0; } .btn.coral { background: var(--coral); border: 0; } .btn.dd { background: var(--dd); border: 0; } .btn.big { padding: 14px 20px; font-size: 18px; }
+  .grid { display: grid; gap: 6px; }
+  .grid .c.exon { outline: 3px solid var(--gold); }
+  .grid .c small { display: block; font-size: 10px; opacity: .6; }
+  .grid .c { color: inherit; border: 0; font-family: var(--display); font-weight: 800; font-size: 11px; text-align: center; padding: 6px 2px; min-height: 44px; display: grid; place-items: center; background: var(--cat-top); border-radius: 8px; overflow-wrap: anywhere; min-width: 0; }
+  .grid button { height: 46px; border-radius: 8px; font-family: var(--display); font-weight: 900; color: var(--gold); background: linear-gradient(180deg, var(--tile-top), var(--tile)); border: 1px solid var(--edge); position: relative; min-width: 0; }
+  .grid button.played { background: var(--played); color: var(--muted); opacity: .6; border-color: var(--played-edge); }
+  .grid button .dd { position: absolute; top: 2px; right: 4px; font-size: 10px; }
+  .clueText { font-size: 18px; line-height: 1.4; margin: 6px 0 10px; } .clueText .on { color: var(--cream); } .clueText .off { color: var(--muted); opacity: .6; }
+  .ans { font-family: var(--display); font-weight: 900; font-size: 26px; color: var(--gold); margin: 4px 0; }
+  .note { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .winner { font-family: var(--display); font-size: 22px; color: var(--gold); margin: 8px 0; }
+  .ptable { width: 100%; border-collapse: collapse; } .ptable td { padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: middle; }
+  .ptable .nm { font-family: var(--display); font-weight: 800; } .ptable .sc { font-family: var(--mono); font-weight: 700; color: var(--gold); font-size: 18px; text-align: right; }
+  .ptable .adj button { padding: 4px 7px; border-radius: 7px; background: var(--btn); font-size: 12px; margin: 1px; }
+  .dotx { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--coral); } .dotx.on { background: var(--mint); }
+  .sfx { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .sfx button { padding: 8px 4px; border-radius: 9px; background: var(--btn); font-size: 13px; font-weight: 700; } .sfx button.missing { opacity: .35; }
+  input, select { background: var(--deep); color: var(--cream); border: 1px solid var(--edge-soft); border-radius: 8px; padding: 7px 9px; font: inherit; }
+  .links input { width: 100%; font-size: 11px; font-family: var(--mono); margin: 2px 0 6px; }
+  .phase { font-family: var(--mono); color: var(--pink); }
+  #err { color: var(--coral); font-weight: 700; min-height: 20px; }
+  .frow { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+  .small { font-size: 12px; color: var(--muted); }
+  .queue { margin: 8px 0; } .queue div { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 9px; }
+  .queue div.now { background: var(--gold-soft); border: 1px solid var(--gold); } .queue div.out { opacity: .4; text-decoration: line-through; }
+  .queue b { font-family: var(--display); min-width: 90px; } .queue .t { font-family: var(--mono); color: var(--muted); font-size: 13px; margin-right: auto; }
+  .pick button { padding: 5px 9px; border-radius: 8px; background: var(--btn); font-size: 12px; margin: 2px; }
+  /* ---------- iPad / touch ---------- */
+  html { -webkit-text-size-adjust: 100%; }
+  body { padding: max(12px, env(safe-area-inset-top)) 14px calc(118px + env(safe-area-inset-bottom)); font-size: 16px; -webkit-tap-highlight-color: transparent; }
+  button, .btn, select, label { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  button:active:not(:disabled) { transform: scale(.96); filter: brightness(1.3); }
+  .btn:hover { filter: none; }
+  .top { position: sticky; top: 0; z-index: 8; background: var(--ink); padding: 8px 0; margin: -8px 0 10px; gap: 10px; }
+  .top h1 { font-size: 18px; }
+  .btn { min-height: 48px; padding: 10px 16px; border-radius: 12px; font-size: 16px; }
+  .btn.big { min-height: 64px; padding: 14px 24px; font-size: 20px; }
+  .layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "a b" "a c"; }
+  .layout > div:nth-child(1) { grid-area: a; } .layout > div:nth-child(2) { grid-area: b; } .layout > div:nth-child(3) { grid-area: c; }
+  @media (min-width: 1500px) { .layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 340px; grid-template-areas: "a b c"; } }
+  @media (max-width: 1100px) { body { padding-left: 10px; padding-right: 10px; } .layout { gap: 10px; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } .panel { padding: 12px; } #players td.small { display: none; } .ptable .adj button { min-width: 40px; padding: 6px 5px; font-size: 13px; } .ptable .nm { font-size: 15px; } }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; grid-template-areas: "a" "b" "c"; } #players td.small { display: table-cell; } }
+  .grid { gap: 8px; }
+  .grid .c { font-size: 12px; min-height: 54px; line-height: 1.15; }
+  .grid button { height: 66px; font-size: 22px; border-radius: 12px; }
+  .grid.dense .c { font-size: 10px; } .grid.dense button { height: 54px; font-size: 16px; } .grid.dense { gap: 5px; }
+  .grid button.played { font-size: 14px; }
+  .grid button .dd { font-size: 13px; }
+  .ptable td { padding: 8px 4px; }
+  .ptable .nm { font-size: 17px; padding: 12px 6px !important; }
+  .ptable .adj { white-space: nowrap; text-align: right; }
+  .ptable .adj button { min-width: 44px; min-height: 46px; padding: 6px 7px; font-size: 14px; font-weight: 700; border-radius: 10px; margin: 2px 1px; }
+  .btn.coral, .btn.dd { color: #fff; }
+  .dotx { width: 12px; height: 12px; }
+  .sfx { gap: 8px; } .sfx button { min-height: 56px; font-size: 15px; border-radius: 12px; }
+  input, select { font-size: 16px; min-height: 46px; padding: 8px 12px; border-radius: 10px; }
+  input[type=checkbox] { min-height: 0; width: 26px; height: 26px; vertical-align: middle; }
+  .frow label { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; }
+  .pick button, .queue .btn { min-height: 46px; padding: 8px 14px; font-size: 15px; border-radius: 10px; margin: 3px; }
+  .queue div { padding: 8px 10px; } .queue b { font-size: 17px; }
+  .links .lrow { display: flex; gap: 8px; align-items: center; margin: 2px 0 8px; } .links .lrow input { margin: 0; flex: 1; min-width: 0; font-size: 13px; }
+  .links .lrow .btn { min-height: 44px; padding: 8px 12px; font-size: 14px; flex: none; }
+  /* bottom dock: the main buttons for the current moment, always in thumb reach */
+  #dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; gap: 12px; align-items: center; padding: 12px max(14px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); background: color-mix(in srgb, var(--ink) 97%, transparent); border-top: 1px solid var(--edge); box-shadow: 0 -10px 30px rgba(0,0,0,.45); }
+  #dock:empty { display: none; }
+  #dock .btn.pulse { animation: dockPulse 1.1s ease-in-out infinite; } @keyframes dockPulse { 50% { box-shadow: 0 0 0 6px var(--gold-glow); transform: scale(1.02); } }
+  #dock .btn { flex: 1; min-height: 76px; font-size: 22px; font-family: var(--display); font-weight: 800; }
+  #dock .btn.slim { flex: 0 0 auto; font-size: 16px; font-family: inherit; }
+  #dock .who { flex: 0 1 auto; max-width: 30%; font-family: var(--display); font-weight: 800; font-size: 18px; color: var(--gold); line-height: 1.2; }
+  #dock .who small { display: block; font-family: var(--mono); font-size: 13px; color: var(--muted); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="top"><h1 id="showName">{{host.title}}</h1><span class="phase" id="phase"></span><span id="err"></span>
+  <button class="btn gold" id="introBtn" onclick="act({action:'intro'})" title="{{host.introTip}}">{{host.intro}}</button>
+  <button class="btn" id="introStopBtn" onclick="act({action:'intro-stop'})" title="{{host.introStopTip}}">■</button>
+  <span id="roundBtns" style="display:contents"></span>
+  <button class="btn gold" id="finalBtn" onclick="act({action:'final-start'})">{{host.final}}</button>
+  <button class="btn" id="finishBtn" onclick="if(confirm(QS.t('host.finishConfirm'))) act({action:'finish'})">{{host.finish}}</button>
+  <button class="btn" onclick="act({action:'lobby'})">{{host.lobby}}</button>
+</div>
+<div class="layout">
+  <div>
+    <div class="panel"><h2 id="boardTitle"></h2><div id="grid"></div></div>
+    <div class="panel" style="margin-top:14px"><h2>{{host.current}}</h2><div id="cur"></div></div>
+  </div>
+  <div>
+    <div class="panel"><h2>{{host.players}}</h2><table class="ptable" id="players"></table><div class="small" style="margin-top:6px">{{host.playersHint}}</div><div id="bench"></div></div>
+    <div class="panel" style="margin-top:14px" id="finalPanel"><h2>{{host.finalPanel}}</h2><div id="final"></div></div>
+  </div>
+  <div>
+    <div class="panel"><h2>{{host.soundboard}}</h2><div class="sfx" id="sfx"></div>
+      <div class="frow" style="margin-top:10px"><button class="btn" id="bedBtn" onclick="act({action:'music',name: V && V.music==='bed' ? null : 'bed'})">{{host.bgMusic}}</button></div></div>
+    <div class="panel" style="margin-top:14px"><h2>{{host.settings}}</h2>
+      <div class="frow">{{host.wps}} <input type="number" id="wps" min="0.5" max="12" step="0.5" style="width:70px" onchange="act({action:'settings',settings:{wps:Number(this.value)}})"></div>
+      <div class="frow">{{host.noBuzz}} <input type="number" id="noBuzzSec" min="3" max="90" step="1" style="width:70px" onchange="act({action:'settings',settings:{noBuzzSec:Number(this.value)}})"></div>
+      <div class="frow">{{host.answerLimit}} <input type="number" id="answerLimitSec" min="0" max="90" step="1" style="width:70px" onchange="act({action:'settings',settings:{answerLimitSec:Number(this.value)}})"></div>
+      <div class="frow"><label><input type="checkbox" id="tick" onchange="act({action:'settings',settings:{tick:this.checked}})"> {{host.tick}}</label></div>
+    </div>
+    <div class="panel links" style="margin-top:14px"><h2>{{host.links}}</h2><div id="links"></div>
+      <button class="btn coral" style="margin-top:8px" onclick="if(confirm(QS.t('host.resetConfirm'))) act({action:'reset'})">{{host.reset}}</button></div>
+  </div>
+</div>
+<div id="dock"></div>
+<script src="/public/client.js"></script>
+<script>
+'use strict';
+const { esc, fmt, t } = QS; const KEY = QS.qs.get('key') || '';
+let V = null; const clock = QS.revealClock();
+async function act(a) { const r = await QS.post('/api/host', { key: KEY, ...a }); document.getElementById('err').textContent = r.ok ? '' : (r.error || t('host.error')); }
+const name = id => (V.players.find(p => p.id === id) || {}).name || id;
+const jq = s => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ');   // safe inside onclick="...'...'..."
+// soundboard: [sound name, label key]; buttons for files that are not in media/ are dimmed
+const SFX = [['laugh', 'sfx.laugh'], ['laugh-short', 'sfx.laughShort'], ['laugh-big', 'sfx.laughBig'], ['applause', 'sfx.applause'], ['cheer', 'sfx.cheer'], ['wrong', 'sfx.wrong'], ['correct', 'sfx.correct'], ['fanfare-trumpets', 'sfx.fanfare'], ['timesup', 'sfx.timesup'], ['drumroll', 'sfx.drumroll'], ['dd-gain', 'sfx.ddGain'], ['dd-loss', 'sfx.ddLoss'], ['theme-sting', 'sfx.sting']];
+let sfxKey = '';
+
+function render(v, recvAt) {
+  V = v; clock.sync(v.clue, recvAt); offset = v.now - Date.now();
+  const DD = QS.ddName(v), ICON = QS.ddIcon(v);
+  document.getElementById('showName').textContent = v.show.full + ' · ' + t('host.title'); document.title = v.show.full + ' · ' + t('host.title');
+  document.getElementById('phase').textContent = v.phase + (v.round ? ' · R' + v.round : '');
+  for (const id of ['wps', 'noBuzzSec', 'answerLimitSec']) { const e = document.getElementById(id); if (document.activeElement !== e) e.value = v.settings[id]; }
+  document.getElementById('tick').checked = v.settings.tick;
+  document.getElementById('bedBtn').classList.toggle('gold', v.music === 'bed');
+  // top buttons come from the game: one per round, Final only if the game has one, Intro only if enabled
+  const rk = JSON.stringify(v.rounds.map(r => r.name));
+  const rb = document.getElementById('roundBtns');
+  if (rb.dataset.k !== rk) { rb.dataset.k = rk; rb.innerHTML = v.rounds.map(r => `<button class="btn" title="${esc(r.name)}" onclick="act({action:'start-round',round:${r.n}})">${esc(t('host.startRound', { n: r.n }))}</button>`).join(''); }
+  document.getElementById('finalBtn').style.display = v.hasFinal ? '' : 'none';
+  document.getElementById('introBtn').style.display = document.getElementById('introStopBtn').style.display = v.show.intro ? '' : 'none';
+  document.getElementById('boardTitle').textContent = t('host.boardTitle', { icon: ICON, dd: DD });
+  const sk = v.sounds.join(',');
+  if (sk !== sfxKey) { sfxKey = sk; document.getElementById('sfx').innerHTML = SFX.map(([n, l]) => `<button class="${QS.hasSound(v, n) ? '' : 'missing'}" title="${QS.hasSound(v, n) ? '' : esc(t('host.soundMissing', { file: QS.soundKey(n) + '.mp3' }))}" onclick="act({action:'fx',name:'${n}'})">${esc(t(l))}</button>`).join(''); }
+  // grid: any number of categories and values
+  const g = document.getElementById('grid');
+  if (!v.board) g.innerHTML = `<div class="note">${esc(t('host.startRoundHint'))}</div>`;
+  else {
+    const cats = v.board.categories, R = v.board.values.length;
+    let h = `<div class="grid ${cats.length > 6 || R > 6 ? 'dense' : ''}" style="grid-template-columns:repeat(${cats.length},minmax(0,1fr))">` + cats.map((c, ci) => `<button class="c ${v.explain && v.explain.ci === ci ? 'exon' : ''}" ${v.phase === 'board' ? `onclick="act({action:'explain',ci:${ci}})"` : 'disabled'}>${esc(c.name)}<small>❓</small></button>`).join('');
+    for (let r = 0; r < R; r++) h += cats.map((c, ci) => { const tl = c.tiles[r]; return `<button class="${tl.played ? 'played' : ''}" ${tl.played ? `onclick="if(confirm('${jq(t('host.reopenConfirm', { cat: c.name, value: tl.value }))}')) act({action:'unplay',ci:${ci},vi:${r}})"` : `onclick="act({action:'pick',ci:${ci},vi:${r}})"`}>${tl.value}${tl.dd ? `<span class="dd">${esc(ICON)}</span>` : ''}</button>`; }).join('');
+    g.innerHTML = h + '</div>';
+  }
+  // players
+  const val = v.clue ? v.clue.value : (v.board ? v.board.values[0] : 100);
+  document.getElementById('players').innerHTML = v.players.map(p => `<tr><td><span class="dotx ${p.online ? 'on' : ''}"></span></td>
+    <td class="nm" style="cursor:pointer" onclick="act({action:'set-control',id:'${p.id}'})">${v.control === p.id ? '◉ ' : ''}${esc(p.name)}</td>
+    <td class="small">${p.rtt != null ? p.rtt + ' ms' : ''}</td><td class="sc">${fmt(p.score)}</td>
+    <td class="adj"><button onclick="act({action:'adjust',id:'${p.id}',delta:${val}})">+${val}</button><button onclick="act({action:'adjust',id:'${p.id}',delta:-${val}})">−${val}</button><button onclick="const s=prompt('${jq(t('host.setScore', { name: p.name }))}',${p.score}); if(s!==null) act({action:'set-score',id:'${p.id}',score:Number(s)})">✎</button><button title="${esc(t('host.rename'))}" onclick="const n=prompt('${jq(t('host.renamePrompt'))}','${jq(p.name)}'); if(n!==null) act({action:'rename',id:'${p.id}',name:n})">Aa</button>${v.flex ? `<button title="${esc(t('host.removeTip'))}" onclick="if(confirm('${jq(t('host.removeConfirm', { name: p.name }))}')) act({action:'player-out',id:'${p.id}'})">✕</button>` : ''}</td></tr>`).join('');
+  document.getElementById('bench').innerHTML = v.flex ? `<div class="small" style="margin-top:10px">${esc(t('host.benchInfo', { n: v.players.length, min: v.minPlayers, max: v.maxPlayers }))}</div>`
+    + (v.bench.length ? `<div class="pick small">${esc(t('host.notPlaying'))} ${v.bench.map(p => `<button onclick="act({action:'player-in',id:'${p.id}'})">+ ${esc(p.name)}${p.online ? ' ●' : ''}</button>`).join('')}</div>` : '') : '';
+  const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+  if (!(typing && document.getElementById('cur').contains(document.activeElement))) renderCurrent(v);
+  document.getElementById('finalPanel').style.display = v.hasFinal ? '' : 'none';
+  if (!(typing && document.getElementById('final').contains(document.activeElement))) renderFinal(v);
+  renderDock(v);
+  // links
+  if (v.links) { const row = (label, url) => `<div class="small">${esc(label)}</div><div class="lrow"><input readonly value="${esc(url)}" onclick="this.select()"><button class="btn" onclick="copyLink(this, '${esc(url)}')">${esc(t('host.copy'))}</button></div>`;
+    document.getElementById('links').innerHTML = row(t('host.linkBoard'), v.links.board) + v.links.players.map(p => row(p.name, p.url)).join(''); }
+}
+
+function renderCurrent(v) {
+  const el = document.getElementById('cur'), k = v.clue, DD = QS.ddName(v), ICON = QS.ddIcon(v);
+  if (!k) { el.innerHTML = `<div class="note">${esc(v.phase === 'board' ? (v.control ? t('host.pickNext', { name: name(v.control) }) : t('host.pickWho')) : t('host.noClue'))}</div>`; return; }
+  const n = ['clue'].includes(v.phase) ? clock.visible(k, v.settings.wps) : (k.frozenAt ?? k.words.length);
+  const text = k.words.map((w, i) => `<span class="${i < n ? 'on' : 'off'}">${esc(w)}</span>`).join(' ');
+  let h = `<div class="small">${esc(k.cat)} · ${k.value} · ${k.type}${k.dd ? ' · ' + esc(ICON) + ' ' + esc(DD) : ''}</div><div class="clueText" id="ctext">${text}</div>
+    <div class="ans">${esc(k.answer)}</div>${k.hostNote ? `<div class="note">💡 ${esc(k.hostNote)}</div>` : ''}`;
+  if (k.locked.length) h += `<div class="small">${esc(t('host.alreadyAnswered', { names: k.locked.map(name).join(', ') }))}</div>`;
+  if (['clue', 'answering'].includes(v.phase)) {
+    const q = k.queue || [];
+    h += `<div class="small" style="margin-top:8px">${esc(t('host.buzzOrder'))}</div><div class="queue">${q.length ? q.map((x, i) => `<div class="${v.phase === 'answering' && k.winner && k.winner.id === x.id ? 'now' : ''} ${x.out ? 'out' : ''}"><span class="small">${i + 1}.</span><b>${esc(name(x.id))}</b><span class="t">${(x.elapsed / 1000).toFixed(2)}s${i ? ' · +' + x.gap + ' ms' : ''}</span>${!x.out && !(k.winner && k.winner.id === x.id && v.phase === 'answering') ? `<button class="btn" onclick="act({action:'answerer',id:'${x.id}'})">${esc(t('host.answers'))}</button>` : ''}</div>`).join('') : `<span class="small">${esc(t('host.nobodyYet'))}</span>`}</div>`;
+    const others = v.players.filter(p => !k.locked.includes(p.id) && !q.some(x => x.id === p.id));
+    if (others.length) h += `<div class="pick small">${esc(t('host.letAnyway'))} ${others.map(p => `<button onclick="act({action:'answerer',id:'${p.id}'})">${esc(p.name)}</button>`).join('')}</div>`;
+  }
+  if (v.phase === 'clue') h += `<div class="winner" style="color:var(--sky)">${esc(t('host.waiting'))}</div><div class="actions"><button class="btn" onclick="act({action:'nobody'})">${esc(t('host.nobodyShow'))}</button></div>`;
+  if (v.phase === 'answering') h += `<div class="winner">🎙 ${esc(t('host.answeringNow', { name: name(k.winner.id) }))} <span class="ansClock"></span></div>
+    <div class="actions"><button class="btn mint big" onclick="act({action:'correct'})">${esc(t('host.correct', { n: k.value }))}</button><button class="btn coral big" onclick="act({action:'wrong'})">${esc(t('host.wrong', { n: k.value }))}</button></div>
+    <div class="small">${esc(t('host.wrongHelp'))}</div>`;
+  if (v.phase === 'reveal') h += `<div class="winner">${v.result && v.result.kind === 'correct' ? '✓ ' + esc(name(v.result.id)) + ' +' + v.result.delta : esc(t('host.answerShown'))}</div><div class="actions"><button class="btn gold big" onclick="act({action:'back'})">${esc(t('host.backToBoard'))}</button></div>`;
+  if (v.phase === 'dd-intro') {
+    h += `<div class="winner" style="color:var(--pink)">${esc(ICON)} ${esc(DD)}: ${esc(name(v.dd.player))}</div>
+      <div class="frow">${esc(t('host.whoAnswers'))} <select onchange="act({action:'dd-player',id:this.value})">${v.players.map(p => `<option value="${p.id}" ${p.id === v.dd.player ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+      <div class="frow">${esc(t('host.wagerLine', { max: v.dd.max }))} <b class="gold">${v.dd.wager ?? esc(t('host.waitingShort'))}</b> <span class="small">${esc(t('host.overrideBelow'))}</span></div>
+      <div class="frow"><input type="number" id="aw" style="width:100px" min="0" max="${v.dd.max}" placeholder="${esc(t('host.amount'))}" onkeydown="if(event.key==='Enter') act({action:'dd-wager',wager:Number(this.value)})"><button class="btn" onclick="act({action:'dd-wager',wager:Number(document.getElementById('aw').value)})">${esc(t('host.set'))}</button>
+        <button class="btn dd" onclick="act({action:'dd-wager',wager:${v.dd.max}})">${esc(t('host.allIn', { n: v.dd.max }))}</button><button class="btn" onclick="act({action:'dd-wager',wager:${Math.floor(v.dd.max / 2)}})">${esc(t('host.half'))}</button></div>
+      <div class="actions"><button class="btn dd big" ${v.dd.wager == null ? 'disabled' : ''} onclick="act({action:'dd-show'})">${esc(t('host.showClue'))}</button></div>`;
+  }
+  if (v.phase === 'dd-clue') h += `<div class="winner" style="color:var(--pink)">${esc(t('host.ddInfo', { name: name(v.dd.player), w: v.dd.wager }))} <span class="ansClock"></span></div><div class="actions"><button class="btn mint big" onclick="act({action:'dd-judge',correct:true})">✓ +${v.dd.wager}</button><button class="btn coral big" onclick="act({action:'dd-judge',correct:false})">✗ −${v.dd.wager}</button></div>`;
+  if (v.phase === 'dd-reveal') h += `<div class="actions"><button class="btn gold big" onclick="act({action:'back'})">${esc(t('host.backToBoard'))}</button></div>`;
+  h += `<div class="actions" style="margin-top:14px"><button class="btn" onclick="act({action:'back'})">${esc(t('host.closeClue'))}</button>${['clue', 'answering'].includes(v.phase) ? `<button class="btn" onclick="act({action:'reveal-now'})">${esc(t('host.revealAnswer'))}</button>` : ''}</div>`;
+  el.innerHTML = h;
+}
+
+const PLACE = n => t('host.place' + n);
+function renderFinal(v) {
+  const el = document.getElementById('final'), f = v.final;
+  if (!v.hasFinal) { el.innerHTML = ''; return; }
+  if (!f) { el.innerHTML = `<div class="note">${esc(t('host.finalHint'))}</div>`; return; }
+  const bonus = v.show.finalDebtBonus;
+  let h = `<div class="small">${esc(f.category)} — ${esc(f.question || t('host.questionHidden'))}</div>
+    <div class="frow">${esc(t('host.realAnswer'))} <input id="fa" type="number" step="any" style="width:140px" value="${f.answer ?? ''}" onchange="act({action:'final-answer-set',answer:this.value})"> ${f.answer == null ? `<span class="coral">${esc(t('host.setBeforeReveal'))}</span>` : ''}</div>
+    <div class="small">${esc(t('host.finalHelp', { bonus }))}</div>
+    <table class="ptable">${v.players.map(p => `<tr><td class="nm">${esc(p.name)}</td><td class="small">${esc(t('host.wager'))}</td><td><input type="number" style="width:90px" placeholder="0–${p.score > 0 ? p.score : bonus - p.score}" value="${f.wagers && f.wagers[p.id] != null ? f.wagers[p.id] : ''}" onchange="act({action:'final-wager',id:'${p.id}',wager:this.value})"></td><td class="small">${esc(t('host.answer'))}</td><td><input inputmode="decimal" style="width:110px" value="${f.answers && f.answers[p.id] != null ? esc(f.answers[p.id]) : ''}" ${v.phase === 'final-intro' ? `disabled placeholder="${esc(t('host.afterQuestion'))}"` : ''} onchange="act({action:'final-player-answer',id:'${p.id}',value:this.value})"></td></tr>`).join('')}</table>`;
+  if (v.phase === 'final-intro') h += `<div class="actions"><button class="btn gold big" onclick="act({action:'final-question'})">${esc(t('host.showQuestion', { sec: f.seconds }))}</button></div>`;
+  if (v.phase === 'final-question') h += `<div class="actions"><button class="btn gold big" onclick="act({action:'final-reveal'})">${esc(t('host.startReveal'))}</button></div>`;
+  if (v.phase === 'final-reveal') {
+    const total = f.allResults ? f.allResults.length : 0;
+    h += `<div class="small" style="margin-top:8px">${esc(t('host.revealOrder'))}</div>` + (f.allResults || []).map((r, i) => `<div class="small" style="color:${i < f.step ? 'var(--cream)' : ''}">${i + 1}. ${esc(name(r.id))}: ${esc(r.answer ?? '—')} → ${r.kind} ${r.delta >= 0 ? '+' : ''}${r.delta}</div>`).join('');
+    h += `<div class="actions">${f.step <= total ? `<button class="btn gold big" onclick="act({action:'final-reveal'})">${esc(f.step < total ? t('host.nextAnswer') : t('host.showReal'))}</button>` : `<button class="btn mint big" onclick="act({action:'final-apply'})">${esc(t('host.resultsBtn'))}</button>`}</div>`;
+  }
+  if (v.phase === 'winner' && v.podium) {
+    const P = v.podium, next = P.places - P.step;
+    h += `<div class="small" style="margin-top:8px">${esc(t('host.podium'))}</div>` + P.top.map(tp => `<div class="small" style="color:${tp.place > next ? 'var(--cream)' : ''}">${tp.place}. ${esc(tp.name)} · ${tp.score}</div>`).join('');
+    if (next > 0) h += `<div class="actions"><button class="btn gold big" onclick="act({action:'podium-next'})">${esc(PLACE(next))} →</button></div>`;
+  }
+  el.innerHTML = h;
+}
+function renderDock(v) {
+  const d = document.getElementById('dock'), k = v.clue, f = v.final, DD = QS.ddName(v), ICON = QS.ddIcon(v);
+  const B = (cls, label, a, dis) => `<button class="btn ${cls}" ${dis ? 'disabled' : ''} onclick='act(${JSON.stringify(a)})'>${esc(label)}</button>`;
+  const W = (title, sub, style) => `<div class="who" ${style ? `style="${style}"` : ''}>${esc(title)}<small>${esc(sub)}</small></div>`;
+  let h = '';
+  if (v.intro && !v.intro.part2At) h = W(t('dock.introTitle'), t('dock.introHold')) + B('gold pulse', t('dock.players'), { action: 'intro-continue' }) + B('slim', t('dock.stop'), { action: 'intro-stop' });
+  else if (v.intro) h = W(t('dock.introTitle'), t('dock.introNext')) + B('slim', t('dock.stop'), { action: 'intro-stop' });
+  else if (v.phase === 'board' && v.explain) h = W('❓ ' + v.explain.name, t('dock.example', { a: v.explain.a || '' })) + (v.explain.step < 1 ? B('gold', t('dock.showExample'), { action: 'explain', ci: v.explain.ci }) : '') + B('slim', t('dock.hide'), { action: 'explain', ci: v.explain.ci, hide: true });
+  else if (v.phase === 'clue') h = W(t('dock.waitBuzz'), k.cat + ' · ' + k.value) + (!k.hint && k.type !== 'word' ? B('', t('dock.hint'), { action: 'hint' }) : '') + B('', t('dock.nobody'), { action: 'nobody' }) + B('slim', t('dock.close'), { action: 'back' });
+  else if (v.phase === 'answering') h = `<div class="who">🎙 ${esc(name(k.winner.id))}<small class="ansClock"></small></div>` + B('mint', t('host.correct', { n: k.value }), { action: 'correct' }) + B('coral', t('host.wrong', { n: k.value }), { action: 'wrong' });
+  else if (v.phase === 'reveal' || v.phase === 'dd-reveal') h = B('gold', t('dock.toBoard'), { action: 'back' });
+  else if (v.phase === 'dd-intro') h = W(ICON + ' ' + name(v.dd.player), t('dock.wager', { w: v.dd.wager ?? t('host.waitingShort') }), 'color:var(--pink)') + B('dd', t('dock.showQuestion'), { action: 'dd-show' }, v.dd.wager == null);
+  else if (v.phase === 'dd-clue') h = W(name(v.dd.player), t('dock.wagerIs', { w: v.dd.wager }), 'color:var(--pink)') + B('mint', `✓ +${v.dd.wager}`, { action: 'dd-judge', correct: true }) + B('coral', `✗ −${v.dd.wager}`, { action: 'dd-judge', correct: false });
+  else if (v.phase === 'final-intro') h = W(t('dock.finalTitle'), t('dock.wagers', { a: f.wagered.length, b: v.players.length })) + B('gold', t('dock.questionBtn', { sec: f.seconds }), { action: 'final-question' });
+  else if (v.phase === 'final-question') h = W(t('dock.finalShort'), t('dock.answersCount', { a: f.answered.length, b: v.players.length })) + B('gold', t('dock.startReveal'), { action: 'final-reveal' }, f.answer == null);
+  else if (v.phase === 'final-reveal') { const total = f.allResults ? f.allResults.length : 0; h = f.step <= total ? B('gold', f.step < total ? t('dock.next') : t('dock.showCorrect'), { action: 'final-reveal' }) : B('mint', t('dock.results'), { action: 'final-apply' }); }
+  else if (v.phase === 'winner' && v.podium) { const next = v.podium.places - v.podium.step; h = next > 0 ? W(t('dock.resultsTitle'), t('dock.drumroll')) + B('gold pulse', PLACE(next) + ' →', { action: 'podium-next' }) : W(t('dock.doneTitle'), t('dock.winnerOnScreen')); }
+  if (d.innerHTML !== h) d.innerHTML = h;
+}
+async function copyLink(btn, url) {
+  try { await navigator.clipboard.writeText(url); } catch { const i = btn.previousElementSibling; i.focus(); i.select(); try { document.execCommand('copy'); } catch {} }
+  const tx = btn.textContent; btn.textContent = '✓'; setTimeout(() => { btn.textContent = tx; }, 1200);
+}
+// keep the iPad screen on while hosting
+let wake = null;
+async function keepAwake() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch {} }
+document.addEventListener('pointerdown', keepAwake); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+document.addEventListener('focusout', () => setTimeout(() => { if (V) render(V, performance.now()); }, 50));
+let offset = 0;
+setInterval(() => { if (!(V && V.clue && V.clue.answerEndsAt)) return; const left = Math.max(0, Math.ceil((V.clue.answerEndsAt - (Date.now() + offset)) / 1000)); document.querySelectorAll('.ansClock').forEach(c => { c.textContent = left ? t('host.timeLeft', { n: left }) : t('host.timeUp'); c.style.color = left ? '' : 'var(--coral)'; }); }, 250);
+setInterval(() => { if (V && V.phase === 'clue' && V.clue) { const k = V.clue, n = clock.visible(k, V.settings.wps), el = document.getElementById('ctext'); if (el) el.innerHTML = k.words.map((w, i) => `<span class="${i < n ? 'on' : 'off'}">${esc(w)}</span>`).join(' '); } }, 150);
+QS.connect({ role: 'host', key: KEY }, render, ok => { if (!ok) document.getElementById('err').textContent = t('host.reconnecting'); });
+</script>
+</body>
+</html>

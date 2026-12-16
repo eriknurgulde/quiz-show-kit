@@ -1,0 +1,16 @@
+{
+  "name": "quiz-show-kit",
+  "version": "1.0.0",
+  "description": "A party quiz-show template: board, host panel and phone buzzers for game nights, in any language and design.",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js games/sample",
+    "sample": "node server.js games/sample",
+    "mini": "node server.js games/mini",
+    "validate": "node scripts/validate.mjs",
+    "qa": "node scripts/qa.mjs",
+    "fetch-sounds": "node scripts/fetch-sounds.mjs"
+  }
+}

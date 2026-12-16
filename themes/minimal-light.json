@@ -1,0 +1,21 @@
+{
+  "_help": "Light, flat, print-friendly: white tiles, blue accents. Good for bright rooms and projectors.",
+  "colors": {
+    "ink": "#F4F6FA", "night": "#FFFFFF", "deep": "#E9EDF5",
+    "bg": "#F4F6FA", "bg2": "#E2E8F3",
+    "tileTop": "#FFFFFF", "tile": "#F3F6FC", "tileBot": "#E1E8F5", "edge": "#B7C3DC", "played": "#EDEFF4", "playedEdge": "#D5DBE8",
+    "catTop": "#DCE5F7", "catBot": "#C7D5F0", "cardTop": "#FFFFFF", "cardBot": "#EEF2FA",
+    "ddTop": "#F3E8FF", "ddBot": "#E6D4FF", "ddBg": "#EFE0FF",
+    "btn": "#E3E9F6", "line": "#D8DFEE", "bubble": "#1F2C34",
+    "gold": "#1F4FD8", "goldDeep": "#9DB6F2", "onGold": "#FFFFFF",
+    "sky": "#0B7FA6", "mint": "#12935A", "coral": "#D8344F", "violet": "#7C3AED", "pink": "#DB2777",
+    "cream": "#1B2233", "muted": "#6B7488"
+  },
+  "fonts": {
+    "display": "'Poppins', 'Segoe UI', system-ui, sans-serif",
+    "body": "'Inter', 'Segoe UI', system-ui, sans-serif",
+    "mono": "'IBM Plex Mono', Consolas, monospace",
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;700&display=swap"
+  },
+  "background": null
+}

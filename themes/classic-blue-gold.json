@@ -1,0 +1,21 @@
+{
+  "_help": "Classic TV-quiz look: deep blue board, gold values. Colour keys are the CSS variables of public/style.css (camelCase). Copy this file to make your own preset, or put the same structure inline under \"theme\" in show.json.",
+  "colors": {
+    "ink": "#0A1238", "night": "#0F1C5C", "deep": "#060C2A",
+    "bg": "#14298F", "bg2": "#060C2A",
+    "tileTop": "#2A47C8", "tile": "#1B33A8", "tileBot": "#0F2080", "edge": "#6F8BFF", "played": "#0A1650", "playedEdge": "#16246F",
+    "catTop": "#2740B8", "catBot": "#162A8C", "cardTop": "#1E37B0", "cardBot": "#0F1E78",
+    "ddTop": "#3B1C7A", "ddBot": "#1E0F3D", "ddBg": "#2A0F4D",
+    "btn": "#22378F", "line": "#1B2A80", "bubble": "#1F2C34",
+    "gold": "#FFD84A", "goldDeep": "#9A6A00", "onGold": "#0A1238",
+    "sky": "#7FD4FF", "mint": "#3DDC97", "coral": "#FF5470", "violet": "#9B5CFF", "pink": "#FF5CD6",
+    "cream": "#FFFFFF", "muted": "#9FB0F0"
+  },
+  "fonts": {
+    "display": "'Oswald', 'Arial Narrow', Impact, sans-serif",
+    "body": "'Inter', 'Segoe UI', system-ui, sans-serif",
+    "mono": "'JetBrains Mono', Consolas, monospace",
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+  },
+  "background": null
+}

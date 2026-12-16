@@ -1,0 +1,31 @@
+{
+  "_help": "Everything is optional; the values below are the defaults. lang: file name in public/lang (en, ru ...). theme: a preset name (classic, neon, minimal) or an object {\"preset\": \"neon\", \"colors\": {...}, \"fonts\": {...}, \"background\": \"media/x.jpg\"}. players.json decides how many contestants there are (2 to 12).",
+  "logo": "MY",
+  "logo2": "QUIZ",
+  "group": "",
+  "winnerLine": "",
+  "lang": "en",
+  "theme": "classic",
+  "dailyDouble": {
+    "name": "DOUBLE",
+    "icon": "★",
+    "unit": "",
+    "perRound": 1
+  },
+  "playersPickNames": false,
+  "playersFlexible": true,
+  "lateJoin": true,
+  "teams": false,
+  "intro": true,
+  "timings": {
+    "buzzWindowMs": 500,
+    "noBuzzTimeoutSec": 37,
+    "answerLimitSec": 0,
+    "finalSeconds": 30,
+    "wordsPerSecond": 4
+  },
+  "rules": {
+    "finalDebtBonus": 200,
+    "finalCloseRatio": 0.1
+  }
+}

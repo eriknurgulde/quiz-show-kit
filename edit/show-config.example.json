@@ -1,0 +1,146 @@
+{
+  "_doc": "Copy this file to edit/show-config.json (git-ignored) and fill it in. JSON has no comments, so every field is explained in keys that start with an underscore (they are ignored). Times are seconds in the recording. Paths are relative to the repository root.",
+  "paths": {
+    "recording": "recordings/episode.mp4",
+    "work": "edit-work",
+    "_": "recording = the OBS file, 3840x1080: game board on the left half, the video call (everyone's camera tiles) on the right half. work = where scan results and previews are kept (git-ignored)."
+  },
+  "_players": "Which player sits in which podium, left to right, for each podium count shown on the board. Keys are the number of podiums; values are player ids from games/<name>/players.json.",
+  "players": {
+    "6": [
+      "p1",
+      "p2",
+      "p3",
+      "p4",
+      "p5",
+      "p6"
+    ]
+  },
+  "podiumCountAt": [
+    [
+      0,
+      6
+    ]
+  ],
+  "_podiumCountAt": "[[from_seconds, podium_count], ...]: use it when players join late and the podium count changes during the recording. Optional; the default is the largest key of \"players\".",
+  "segments": [
+    {
+      "from": 0,
+      "to": 3600,
+      "_": "From/to in seconds. sources maps a player id to where that player's camera is in the right half of the recording: ['cam', [x, y, w, h] tile in the video-call half (full resolution), [focusX, focusY] 0..1 optional, [zx0, zy0, zx1, zy1] optional zoom window to trim name labels]. A player without an entry keeps the board's own face. Run edit/survey.py to find the tile rectangles.",
+      "sources": {
+        "p1": [
+          "cam",
+          [
+            400,
+            152,
+            464,
+            262
+          ]
+        ],
+        "p2": [
+          "cam",
+          [
+            874,
+            152,
+            464,
+            262
+          ]
+        ],
+        "p3": [
+          "cam",
+          [
+            1348,
+            152,
+            464,
+            262
+          ]
+        ],
+        "p4": [
+          "cam",
+          [
+            400,
+            422,
+            464,
+            262
+          ]
+        ],
+        "p5": [
+          "cam",
+          [
+            874,
+            422,
+            464,
+            262
+          ]
+        ],
+        "p6": [
+          "cam",
+          [
+            1348,
+            422,
+            464,
+            262
+          ]
+        ]
+      }
+    }
+  ],
+  "_voices": "One audio file per person (a multitrack recording) -> gain in dB. Paths relative to the repository root.",
+  "voices": {
+    "recordings/audio/p1.wav": 0,
+    "recordings/audio/p2.wav": 0
+  },
+  "voiceNames": {
+    "p1": "Player 1",
+    "p2": "Player 2",
+    "game": "Game sound",
+    "_": "Timeline lane labels, keyed by the audio file name without extension."
+  },
+  "game": [
+    "recordings/audio/game.wav",
+    -6
+  ],
+  "_game": "[file, gain in dB]: the game's own sound (music and effects).",
+  "hostLabel": "HOST",
+  "host": {
+    "src": [
+      401,
+      423,
+      466,
+      263
+    ],
+    "def": [
+      1574,
+      578,
+      288,
+      162
+    ],
+    "_": "Where the host's tile is in the video-call half, and the default spot for the host cam on the board. Optional."
+  },
+  "events": [
+    [
+      0,
+      "Start"
+    ],
+    [
+      300,
+      "Round 1"
+    ],
+    [
+      3000,
+      "Final"
+    ]
+  ],
+  "_events": "Jump-to buttons in the preview: [seconds, label].",
+  "cuts": [],
+  "mutes": {},
+  "vol": {},
+  "lane_db": {},
+  "freezes": [],
+  "hostcam": [],
+  "fx": [],
+  "sfx": [],
+  "notes": [],
+  "_edits": "cuts [[from, to]], mutes {audio file: [[from, to]]}, vol {audio file: [[from, to, dB]]}, lane_db {audio file: dB}, freezes [[from, to]] (cameras hold their last picture, e.g. when the call software paused video), hostcam, fx and sfx and notes are written by the preview page (edit/preview_server.py) as you work: you normally never type them by hand."
+}

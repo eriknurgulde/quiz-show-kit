@@ -1,0 +1,21 @@
+{
+  "_help": "Neon purple and gold: the look the kit was born with.",
+  "colors": {
+    "ink": "#0E0A24", "night": "#1B1446", "deep": "#080617",
+    "bg": "#1B1446", "bg2": "#080617",
+    "tileTop": "#4A3BC0", "tile": "#2A1F6B", "tileBot": "#160F45", "edge": "#7D6CFF", "played": "#120C33", "playedEdge": "#221A58",
+    "catTop": "#2E2380", "catBot": "#1B1446", "cardTop": "#33278E", "cardBot": "#1B1446",
+    "ddTop": "#3B1C7A", "ddBot": "#1E0F3D", "ddBg": "#2A0F4D",
+    "btn": "#2A2266", "line": "#2A2266", "bubble": "#1F2C34",
+    "gold": "#FFC93C", "goldDeep": "#B26B00", "onGold": "#0E0A24",
+    "sky": "#2EC5E6", "mint": "#3DDC97", "coral": "#FF4D6D", "violet": "#9B5CFF", "pink": "#FF5CD6",
+    "cream": "#FFF4DC", "muted": "#8E86C9"
+  },
+  "fonts": {
+    "display": "'Unbounded', 'Arial Black', system-ui, sans-serif",
+    "body": "'Manrope', 'Segoe UI', system-ui, sans-serif",
+    "mono": "'JetBrains Mono', Consolas, monospace",
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800;900&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap&subset=cyrillic,cyrillic-ext,latin"
+  },
+  "background": null
+}

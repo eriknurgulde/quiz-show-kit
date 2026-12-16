@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{qa.title}}</title>
+<link rel="stylesheet" href="/public/style.css">
+<style>
+  body { padding: 16px; font: 14px var(--body); }
+  h1 { font-family: var(--display); color: var(--gold); font-size: 20px; margin-bottom: 6px; }
+  .warn { color: var(--coral); font-weight: 700; margin-bottom: 10px; }
+  #wrap { width: 960px; height: 540px; overflow: hidden; border: 1px solid var(--edge); margin: 10px 0; }
+  #board { width: 1920px; height: 1080px; border: 0; transform: scale(.5); transform-origin: 0 0; }
+  #log { font: 12px var(--mono); white-space: pre-wrap; max-height: 360px; overflow: auto; background: var(--night); padding: 10px; border-radius: 10px; }
+  .bad { color: var(--coral); } .good { color: var(--mint); }
+  button { padding: 10px 18px; border-radius: 10px; background: var(--gold); color: var(--ink); font-weight: 800; }
+</style>
+</head>
+<body>
+<h1>{{qa.heading}}</h1>
+<div class="warn">{{qa.warning}}</div>
+<button id="go">{{qa.run}}</button> <span id="status"></span>
+<div id="wrap"><iframe id="board"></iframe></div>
+<div id="log"></div>
+<script src="/public/client.js"></script>
+<script>
+'use strict';
+// Drives the game through the host API and measures the real board (1920x1080) after every step.
+const KEY = QS.qs.get('key') || '';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const logEl = document.getElementById('log'), statusEl = document.getElementById('status');
+const log = (t, cls) => { const d = document.createElement('div'); d.textContent = t; if (cls) d.className = cls; logEl.appendChild(d); logEl.scrollTop = 1e9; };
+let HV = null;   // latest host view
+const host = async a => { const r = await QS.post('/api/host', { key: KEY, ...a }); if (!r.ok) throw new Error(a.action + ': ' + (r.error || 'failed')); return r; };
+const until = async (cond, what, ms = 6000) => { const t = Date.now(); while (!cond()) { if (Date.now() - t > ms) throw new Error('timeout waiting for ' + what); await sleep(40); } };
+const problems = [];
+let checks = 0;
+
+function measure(where) {
+  const w = document.getElementById('board').contentWindow, d = w.document;
+  const main = d.getElementById('main'), pods = d.getElementById('pods');
+  const M = main.getBoundingClientRect(), P = pods.getBoundingClientRect();
+  const out = [];
+  const visible = el => { const cs = w.getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; };
+  const name = el => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '');
+  const card = main.querySelector('.card, .center');
+  const C = card ? card.getBoundingClientRect() : M;
+  const tol = 2;
+  for (const el of main.querySelectorAll('*')) {
+    if (!visible(el)) continue;
+    const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+    if (el.closest('.grid')) continue;   // board grid is checked by size below
+    const box = el === card ? M : C;
+    if (r.left < box.left - tol || r.right > box.right + tol || r.top < box.top - tol || r.bottom > box.bottom + tol)
+      out.push(`${name(el)} sticks out of ${el === card ? 'the main area' : 'its card'} (${Math.round(r.top - box.top)}/${Math.round(box.bottom - r.bottom)} px top/bottom, ${Math.round(r.left - box.left)}/${Math.round(box.right - r.right)} left/right)`);
+    if (el.scrollWidth > el.clientWidth + tol && w.getComputedStyle(el).overflow === 'hidden' && w.getComputedStyle(el).textOverflow !== 'ellipsis') out.push(`${name(el)} text is cut off sideways`);
+    // content spilling out of its own box (squeezed text, card too full): boxes can look fine while their text overflows
+    const cs = w.getComputedStyle(el);
+    if (el.clientHeight > 0 && cs.display !== 'inline' && el.tagName !== 'IFRAME' && el.scrollHeight > el.clientHeight + tol + 4) out.push(`${name(el)} content spills out of it (${el.scrollHeight - el.clientHeight} px)`);
+  }
+  const grid = main.querySelector('.grid');
+  if (grid) { const g = grid.getBoundingClientRect(); if (g.bottom > M.bottom + tol) out.push('board grid taller than the main area'); }
+  if (M.bottom > P.top + tol) out.push('main area overlaps the podiums');
+  for (const el of pods.querySelectorAll('.plate b, .plate span')) if (el.scrollWidth > el.clientWidth + tol && w.getComputedStyle(el).textOverflow !== 'ellipsis') out.push(`podium text cut: ${el.textContent}`);
+  const tb = d.getElementById('tbar'); if (tb && tb.closest('.timer')) { const r = tb.closest('.timer').getBoundingClientRect(); if (r.bottom > C.bottom + tol) out.push('timer bar is outside the card'); }
+  checks++;
+  for (const o of out) problems.push(`${where}: ${o}`);
+  log(`${out.length ? '✗' : '✓'} ${where}${out.length ? ' — ' + out.join('; ') : ''}`, out.length ? 'bad' : '');
+}
+
+async function settle(phase, extra) {
+  const w = document.getElementById('board').contentWindow;
+  await until(() => w.BOARD_V && w.BOARD_V.phase === phase && (!extra || extra(w.BOARD_V)), 'board phase ' + phase);
+  await until(() => HV && HV.phase === phase, 'host phase ' + phase);
+  await sleep(250);
+  // wait until every finite animation on the board has finished (slams, zooms, drop-ins), so we measure the resting layout
+  const busy = () => w.document.getAnimations().some(an => an.playState === 'running' && an.effect && an.effect.getComputedTiming().iterations !== Infinity);
+  await until(() => !busy(), 'animations to finish', 8000).catch(() => {});
+  await sleep(100);
+}
+
+async function run() {
+  document.getElementById('go').disabled = true; problems.length = 0; checks = 0; logEl.textContent = '';
+  await until(() => HV && HV.links, 'host link data');
+  const tokens = Object.fromEntries(HV.links.players.map(p => [p.id, new URL(p.url).searchParams.get('t')]));
+  const board = document.getElementById('board');
+  board.src = '/board?key=' + new URL(HV.links.board).searchParams.get('key');
+  await until(() => board.contentWindow.BOARD_V, 'board to load', 10000);
+  await host({ action: 'reset' });
+  if (HV.flex) for (const p of HV.links.players) await host({ action: 'player-in', id: p.id }).catch(() => {});
+  // long names / big scores: the worst case for podiums
+  await settle('lobby'); measure('lobby');
+  const ids = HV.players.map(p => p.id), first = ids[0], second = ids[1];
+  for (const round of HV.rounds.map(r => r.n)) {
+    await host({ action: 'start-round', round });
+    await settle('board'); measure(`R${round} board`);
+    const cats = HV.board.categories;
+    for (let ci = 0; ci < cats.length; ci++) for (let vi = 0; vi < cats[ci].tiles.length; vi++) {
+      const label = `R${round} ${cats[ci].name} ${cats[ci].tiles[vi].value}`;
+      statusEl.textContent = label;
+      try {
+        await host({ action: 'set-control', id: first });
+        await host({ action: 'pick', ci, vi });
+        await until(() => HV.clue && HV.phase !== 'board', 'clue to open');
+        if (HV.phase === 'dd-intro') {
+          await settle('dd-intro'); measure(label + ' · daily double intro');
+          await host({ action: 'dd-wager', wager: 100 });
+          await host({ action: 'dd-show' }); await settle('dd-clue'); measure(label + ' · daily double clue');
+          await host({ action: 'dd-judge', correct: true }); await settle('dd-reveal'); measure(label + ' · daily double reveal');
+        } else {
+          const k = HV.clue;
+          await settle('clue'); measure(label + ' · clue');
+          await QS.post('/api/buzz', { id: first, t: tokens[first], clueId: k.id, seg: k.seg, elapsed: 900 });
+          await QS.post('/api/buzz', { id: second, t: tokens[second], clueId: k.id, seg: k.seg, elapsed: 1100 });
+          await settle('answering'); measure(label + ' · answering');
+          await host({ action: 'correct' }); await settle('reveal'); measure(label + ' · answer');
+        }
+        await host({ action: 'back' }); await settle('board');
+      } catch (e) { problems.push(`${label}: ${e.message}`); log(`✗ ${label}: ${e.message}`, 'bad'); await host({ action: 'back' }).catch(() => {}); await sleep(300); }
+    }
+  }
+  // final (if the game has one) + winner
+  try {
+    if (!HV.hasFinal) { await host({ action: 'finish' }); await settle('winner'); measure('Winner'); throw new Error('__done'); }
+    await host({ action: 'final-start' }); await settle('final-intro'); measure('Final intro');
+    for (const id of ids) await host({ action: 'final-wager', id, wager: 100 });
+    await host({ action: 'final-question' }); await settle('final-question'); measure('Final question');
+    const truth = Number(HV.final.answer) || 1000;
+    if (HV.final.answer == null) await host({ action: 'final-answer-set', answer: truth });
+    for (const [i, id] of ids.entries()) await host({ action: 'final-player-answer', id, value: String(Math.round(truth * (0.5 + i * 0.12))) });
+    await host({ action: 'final-reveal' }); await settle('final-reveal');
+    for (let s = 0; s <= ids.length + 1; s++) { measure('Final reveal step ' + s); await host({ action: 'final-reveal' }).catch(() => {}); await sleep(500); }
+    await host({ action: 'final-apply' }); await settle('winner'); measure('Winner');
+  } catch (e) { if (e.message !== '__done') { problems.push('Final: ' + e.message); log('✗ Final: ' + e.message, 'bad'); } }
+  await host({ action: 'reset' });
+  statusEl.textContent = QS.t('qa.status', { checks, problems: problems.length });
+  log('\n' + QS.t('qa.done', { checks, problems: problems.length }), problems.length ? 'bad' : 'good');
+  window.qaResult = { checks, problems: [...problems] };
+  document.getElementById('go').disabled = false;
+}
+document.getElementById('go').onclick = () => run().catch(e => { log('✗ ' + e.message, 'bad'); window.qaResult = { error: e.message, checks, problems }; });
+QS.connect({ role: 'host', key: KEY }, v => { HV = v; }, () => {});
+</script>
+</body>
+</html>

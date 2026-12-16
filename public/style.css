@@ -1,0 +1,45 @@
+/* Shared styles for board / host / phone. Every colour is a variable: a theme (themes/*.json, or "theme" in show.json)
+   overrides them in /theme.css-style :root rules that the server injects after this file. */
+:root {
+  --ink: #0E0A24; --night: #1B1446; --deep: #080617;                 /* page, panels, inputs / dark wells */
+  --bg: #1B1446; --bg2: #080617;                                     /* TV stage gradient: top, bottom */
+  --tile-top: #4A3BC0; --tile: #2A1F6B; --tile-bot: #160F45; --edge: #7D6CFF; --played: #120C33; --played-edge: #221A58;
+  --cat-top: #2E2380; --cat-bot: #1B1446;                            /* category header tiles */
+  --card-top: #33278E; --card-bot: #1B1446;                          /* clue card */
+  --dd-top: #3B1C7A; --dd-bot: #1E0F3D; --dd-bg: #2A0F4D;            /* daily double card + stage tint */
+  --btn: #2A2266; --bubble: #1F2C34; --line: #2A2266;
+  --gold: #FFC93C; --gold-deep: #B26B00; --on-gold: #0E0A24; --sky: #2EC5E6; --mint: #3DDC97; --coral: #FF4D6D;
+  --violet: #9B5CFF; --pink: #FF5CD6; --cream: #FFF4DC; --muted: #8E86C9;
+  --accent: var(--sky);
+  --display: 'Unbounded', 'Arial Black', system-ui, sans-serif;
+  --body: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', Consolas, monospace;
+  --dd: linear-gradient(90deg, var(--violet), var(--pink));
+  /* derived: follow whatever the theme sets above */
+  --gold-glow: color-mix(in srgb, var(--gold) 55%, transparent);
+  --gold-soft: color-mix(in srgb, var(--gold) 16%, transparent);
+  --edge-soft: color-mix(in srgb, var(--edge) 55%, transparent);
+  --pink-glow: color-mix(in srgb, var(--pink) 50%, transparent);
+  --cream-faint: color-mix(in srgb, var(--cream) 18%, transparent);
+  --shade: rgba(0, 0, 0, .5);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { background: var(--ink); color: var(--cream); font-family: var(--body); -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+.mono { font-family: var(--mono); }
+.disp { font-family: var(--display); }
+.gold { color: var(--gold); } .sky { color: var(--sky); } .muted { color: var(--muted); } .mint { color: var(--mint); } .coral { color: var(--coral); }
+.dd-text { background: var(--dd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* lit tile: shared look */
+.lit {
+  background: linear-gradient(180deg, var(--tile-top) 0%, var(--tile) 45%, var(--tile-bot) 100%);
+  border: 2px solid var(--edge); border-radius: 14px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -8px 18px rgba(0,0,0,.45), 0 0 28px var(--edge-soft), 0 10px 24px rgba(0,0,0,.55);
+}
+.value-text { font-family: var(--display); font-weight: 900; color: var(--gold); text-shadow: 0 3px 0 var(--gold-deep), 0 0 22px var(--gold-glow); }
+
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 999px; border: 2px solid var(--sky); color: var(--sky); font-family: var(--mono); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 15px; }
+.tag { display: inline-flex; padding: 6px 14px; border-radius: 999px; font-family: var(--mono); font-weight: 700; letter-spacing: .06em; font-size: 14px; }
+.tag.gold { background: var(--gold); color: var(--on-gold); } .tag.mint { background: var(--mint); color: var(--on-gold); } .tag.coral { background: var(--coral); color: #fff; } .tag.dd { background: var(--dd); color: #fff; }

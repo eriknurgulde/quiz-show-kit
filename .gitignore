@@ -1,0 +1,25 @@
+node_modules/
+# generated per game
+tokens.json
+state.json
+.qa/
+# recordings and edit work
+*.mp4
+*.mkv
+*.mov
+edit/work/
+edit-work/
+__pycache__/
+*.pyc
+edit/show-config.json
+# sounds you download yourself (see media/README.md); the five CC0 files in media/sfx/ are tracked
+media/music/*.mp3
+media/buzz/*.mp3
+media/sfx/*.mp3
+!media/sfx/laugh.mp3
+!media/sfx/laugh-short.mp3
+!media/sfx/laugh-big.mp3
+!media/sfx/fanfare-trumpets.mp3
+!media/sfx/fanfare-long.mp3
+.DS_Store
+Thumbs.db

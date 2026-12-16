@@ -1,0 +1,457 @@
+{
+  "_help": "Rounds -> categories -> clues. Each round has \"values\"; every category needs exactly that many clues. See docs/SHOW-FORMAT.md and games/template.",
+  "rounds": [
+    {
+      "name": "ROUND 1",
+      "values": [
+        100,
+        200,
+        300,
+        400,
+        500
+      ],
+      "categories": [
+        {
+          "name": "SCIENCE & NATURE",
+          "hint": "ATOMS TO ANIMALS",
+          "clues": [
+            {
+              "type": "text",
+              "text": "Plants take in this gas from the air, and we breathe it out.",
+              "answer": "CARBON DIOXIDE"
+            },
+            {
+              "type": "text",
+              "text": "This is the hardest natural substance on Earth.",
+              "answer": "DIAMOND"
+            },
+            {
+              "type": "text",
+              "text": "At sea level, water boils at this many degrees Celsius.",
+              "answer": "100",
+              "hostNote": "Also accept 212 if they say Fahrenheit."
+            },
+            {
+              "type": "text",
+              "text": "The chemical symbol for gold is these two letters.",
+              "answer": "AU",
+              "hint": "It starts with A"
+            },
+            {
+              "type": "text",
+              "text": "An adult human body has about this many bones.",
+              "answer": "206"
+            }
+          ]
+        },
+        {
+          "name": "GEOGRAPHY",
+          "hint": "AROUND THE WORLD",
+          "clues": [
+            {
+              "type": "text",
+              "text": "This is the largest ocean on Earth.",
+              "answer": "THE PACIFIC"
+            },
+            {
+              "type": "text",
+              "text": "Egypt's famous pyramids stand on the edge of this capital city.",
+              "answer": "CAIRO",
+              "hostNote": "Giza is the exact area; accept either."
+            },
+            {
+              "type": "text",
+              "text": "The longest river in South America shares its name with the rainforest around it.",
+              "answer": "THE AMAZON"
+            },
+            {
+              "type": "text",
+              "text": "Reykjavik is the capital of this island nation.",
+              "answer": "ICELAND",
+              "aura": true
+            },
+            {
+              "type": "text",
+              "text": "Mount Kilimanjaro, the highest peak in Africa, is in this country.",
+              "answer": "TANZANIA"
+            }
+          ]
+        },
+        {
+          "name": "FOOD & DRINK",
+          "hint": "ON THE MENU",
+          "clues": [
+            {
+              "type": "text",
+              "text": "Pizza, pasta and gelato all come from this country.",
+              "answer": "ITALY"
+            },
+            {
+              "type": "text",
+              "text": "Guacamole is made mostly from this green fruit.",
+              "answer": "AVOCADO"
+            },
+            {
+              "type": "text",
+              "text": "Sushi is traditionally made with this seasoned grain.",
+              "answer": "RICE"
+            },
+            {
+              "type": "text",
+              "text": "This spice, taken from crocus flowers, is the most expensive in the world by weight.",
+              "answer": "SAFFRON",
+              "hint": "S _ _ _ _ _ N"
+            },
+            {
+              "type": "text",
+              "text": "Tiramisu gets its coffee flavour from soaking these finger-shaped Italian biscuits.",
+              "answer": "LADYFINGERS",
+              "hostNote": "Also called savoiardi."
+            }
+          ]
+        },
+        {
+          "name": "WHO SAID IT?",
+          "hint": "NAME THE SPEAKER",
+          "about": "A line appears like a chat message. Name the character or person who said it.",
+          "example": {
+            "q": "Alone on a hill, someone shouts: \"I think, therefore I am!\"",
+            "a": "A PHILOSOPHER"
+          },
+          "clues": [
+            {
+              "type": "chat",
+              "text": "Off with her head!",
+              "answer": "THE QUEEN OF HEARTS",
+              "hostNote": "Alice's Adventures in Wonderland"
+            },
+            {
+              "type": "chat",
+              "text": "To be, or not to be, that is the question.",
+              "answer": "HAMLET",
+              "hostNote": "Shakespeare"
+            },
+            {
+              "type": "chat",
+              "text": "Call me Ishmael.",
+              "answer": "ISHMAEL",
+              "hostNote": "Moby-Dick: the narrator."
+            },
+            {
+              "type": "chat",
+              "text": "O Romeo, Romeo! Wherefore art thou Romeo?",
+              "answer": "JULIET"
+            },
+            {
+              "type": "chat",
+              "text": "All for one, and one for all!",
+              "answer": "THE THREE MUSKETEERS",
+              "hostNote": "Accept \"the musketeers\"."
+            }
+          ]
+        },
+        {
+          "name": "PICTURE THIS",
+          "hint": "LOOK CLOSELY",
+          "clues": [
+            {
+              "type": "image",
+              "text": "How many sides does this shape have?",
+              "image": "media/hexagon.svg",
+              "answer": "SIX"
+            },
+            {
+              "type": "image",
+              "text": "What time does this clock show?",
+              "image": "media/clock-3.svg",
+              "answer": "3 O'CLOCK"
+            },
+            {
+              "type": "image",
+              "text": "The light that is on tells drivers to do what?",
+              "image": "media/traffic-light.svg",
+              "answer": "STOP"
+            },
+            {
+              "type": "image",
+              "text": "How many colours are in this rainbow?",
+              "image": "media/rainbow.svg",
+              "answer": "SEVEN"
+            },
+            {
+              "type": "image",
+              "text": "What is the name of this eight-sided shape?",
+              "image": "media/octagon.svg",
+              "answer": "AN OCTAGON"
+            }
+          ]
+        },
+        {
+          "name": "WORD PLAY",
+          "hint": "SAY IT. SING IT.",
+          "about": "One word appears. Say or sing a famous title, line or phrase that contains it. The host decides what counts.",
+          "example": {
+            "q": "SUN",
+            "a": "\"Here Comes the Sun\""
+          },
+          "clues": [
+            {
+              "type": "word",
+              "text": "RAIN",
+              "answer": "e.g. \"Singin' in the Rain\" or \"Purple Rain\""
+            },
+            {
+              "type": "word",
+              "text": "STAR",
+              "answer": "e.g. \"Twinkle, Twinkle, Little Star\" or \"Star Wars\""
+            },
+            {
+              "type": "word",
+              "text": "MOON",
+              "answer": "e.g. \"Fly Me to the Moon\" or \"Moon River\""
+            },
+            {
+              "type": "word",
+              "text": "HEART",
+              "answer": "e.g. \"Heart of Gold\" or \"Braveheart\""
+            },
+            {
+              "type": "word",
+              "text": "FIRE",
+              "answer": "e.g. \"Great Balls of Fire\" or \"Ring of Fire\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ROUND 2",
+      "values": [
+        200,
+        400,
+        600,
+        800,
+        1000
+      ],
+      "categories": [
+        {
+          "name": "HISTORY",
+          "hint": "THE LONG VIEW",
+          "clues": [
+            {
+              "type": "text",
+              "text": "Ancient Egyptians wrote in this picture-based script.",
+              "answer": "HIEROGLYPHS"
+            },
+            {
+              "type": "text",
+              "text": "The 1492 voyage of this explorer reached the Americas.",
+              "answer": "CHRISTOPHER COLUMBUS"
+            },
+            {
+              "type": "text",
+              "text": "The Berlin Wall came down in this year.",
+              "answer": "1989"
+            },
+            {
+              "type": "text",
+              "text": "This wonder of the ancient world, built for King Khufu, is the only one still standing.",
+              "answer": "THE GREAT PYRAMID OF GIZA"
+            },
+            {
+              "type": "text",
+              "text": "The Magna Carta, limiting a king's power, was sealed in this country in 1215.",
+              "answer": "ENGLAND"
+            }
+          ]
+        },
+        {
+          "name": "SPACE",
+          "hint": "ABOVE THE CLOUDS",
+          "clues": [
+            {
+              "type": "text",
+              "text": "This is the closest star to Earth.",
+              "answer": "THE SUN"
+            },
+            {
+              "type": "text",
+              "text": "This planet is nicknamed the Red Planet.",
+              "answer": "MARS"
+            },
+            {
+              "type": "text",
+              "text": "In 1969 this astronaut became the first person to walk on the Moon.",
+              "answer": "NEIL ARMSTRONG"
+            },
+            {
+              "type": "text",
+              "text": "Saturn's largest moon, wrapped in a thick orange atmosphere, has this name.",
+              "answer": "TITAN"
+            },
+            {
+              "type": "text",
+              "text": "Sunlight takes about this many minutes to reach Earth.",
+              "answer": "ABOUT 8 MINUTES",
+              "hostNote": "Accept 8 to 9."
+            }
+          ]
+        },
+        {
+          "name": "ANIMALS",
+          "hint": "WILD ONES",
+          "clues": [
+            {
+              "type": "text",
+              "text": "This is the largest animal that has ever lived on Earth.",
+              "answer": "THE BLUE WHALE"
+            },
+            {
+              "type": "text",
+              "text": "A group of lions is called this.",
+              "answer": "A PRIDE"
+            },
+            {
+              "type": "text",
+              "text": "This bird cannot fly, but it is the fastest runner of all birds.",
+              "answer": "THE OSTRICH"
+            },
+            {
+              "type": "text",
+              "text": "An octopus has this many hearts.",
+              "answer": "THREE",
+              "aura": true
+            },
+            {
+              "type": "text",
+              "text": "This is the only mammal that can truly fly.",
+              "answer": "THE BAT"
+            }
+          ]
+        },
+        {
+          "name": "SPORTS & GAMES",
+          "hint": "GAME ON",
+          "clues": [
+            {
+              "type": "text",
+              "text": "In chess, this piece can only move diagonally.",
+              "answer": "THE BISHOP"
+            },
+            {
+              "type": "text",
+              "text": "A soccer team has this many players on the pitch.",
+              "answer": "ELEVEN"
+            },
+            {
+              "type": "text",
+              "text": "The Summer Olympic Games take place every this many years.",
+              "answer": "FOUR"
+            },
+            {
+              "type": "text",
+              "text": "In tennis, a score of zero is called this.",
+              "answer": "LOVE"
+            },
+            {
+              "type": "text",
+              "text": "This country hosted the first modern Olympic Games in 1896.",
+              "answer": "GREECE"
+            }
+          ]
+        },
+        {
+          "name": "SPOT THE CHANGE",
+          "hint": "BEFORE AND AFTER",
+          "about": "A picture appears. It was changed from the original. Say what is different; the original is shown with the answer.",
+          "example": {
+            "q": "A cat picture has lost its tail.",
+            "a": "THE TAIL IS MISSING"
+          },
+          "clues": [
+            {
+              "type": "sticker",
+              "text": "What was added to this house?",
+              "image": "media/house-new.svg",
+              "orig": "media/house-orig.svg",
+              "answer": "A CHIMNEY"
+            },
+            {
+              "type": "sticker",
+              "text": "What was added to this snowman?",
+              "image": "media/snowman-new.svg",
+              "orig": "media/snowman-orig.svg",
+              "answer": "A TOP HAT"
+            },
+            {
+              "type": "sticker",
+              "text": "What is different about this tree?",
+              "image": "media/tree-new.svg",
+              "orig": "media/tree-orig.svg",
+              "answer": "ONE MORE APPLE"
+            },
+            {
+              "type": "sticker",
+              "text": "What changed on this face?",
+              "image": "media/face-new.svg",
+              "orig": "media/face-orig.svg",
+              "answer": "THE SMILE BECAME A FROWN"
+            },
+            {
+              "type": "sticker",
+              "text": "What was added around this fish?",
+              "image": "media/fish-new.svg",
+              "orig": "media/fish-orig.svg",
+              "answer": "BUBBLES"
+            }
+          ]
+        },
+        {
+          "name": "FIVE LETTERS",
+          "hint": "EVERY ANSWER: 5 LETTERS",
+          "letters": "?????",
+          "about": "The answer is always a word with exactly five letters. The boxes show how many.",
+          "example": {
+            "q": "The opposite of \"small\".",
+            "a": "LARGE"
+          },
+          "clues": [
+            {
+              "type": "text",
+              "text": "The opposite of \"old\".",
+              "answer": "YOUNG"
+            },
+            {
+              "type": "text",
+              "text": "A red fruit; one a day keeps the doctor away.",
+              "answer": "APPLE"
+            },
+            {
+              "type": "text",
+              "text": "The clear liquid that falls from clouds.",
+              "answer": "WATER"
+            },
+            {
+              "type": "text",
+              "text": "The capital city of France.",
+              "answer": "PARIS"
+            },
+            {
+              "type": "text",
+              "text": "An instrument with 88 black and white keys.",
+              "answer": "PIANO"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "final": {
+    "category": "HOW MANY?",
+    "question": "How many keys does a standard modern piano have in total, black and white together?",
+    "answer": 88,
+    "unit": " keys",
+    "image": null,
+    "note": "Players type a number. Closest wins double; within 10% keeps their wager; everyone else loses it."
+  }
+}

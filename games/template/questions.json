@@ -1,0 +1,66 @@
+{
+  "_help": "Copy this folder (games/template -> games/my-game), then edit. A round has \"values\" (the tile amounts, any count) and \"categories\"; each category needs exactly as many clues as there are values. Clue types: text (types out word by word), chat (shown as a chat message, answer = who said it), image / sticker (needs \"image\": \"media/file.png\" inside this folder; sticker may add \"orig\" = the original picture shown with the answer), word (one big word shown at once). Optional per clue: hint (shown when the host gives the hint), hostNote (only the host sees it), aura: true (makes this tile the daily double), youtube {id, start} (plays on the answer screen). Optional per category: hint (small subtitle), about + example {q, a} (the host can show a how-to-play card), letters (boxes shown under the clue, e.g. \"?????\"). \"final\" is optional: remove it and the game ends after the last round. Check your work with: npm run validate -- games/my-game",
+  "rounds": [
+    {
+      "name": "ROUND 1",
+      "values": [
+        100,
+        200,
+        300
+      ],
+      "categories": [
+        {
+          "name": "CATEGORY ONE",
+          "hint": "OPTIONAL SUBTITLE",
+          "clues": [
+            {
+              "type": "text",
+              "text": "The question text goes here.",
+              "answer": "THE ANSWER"
+            },
+            {
+              "type": "text",
+              "text": "A harder question.",
+              "answer": "ANOTHER ANSWER",
+              "hint": "Optional custom hint",
+              "hostNote": "Only the host sees this."
+            },
+            {
+              "type": "text",
+              "text": "The hardest question. This tile is the daily double.",
+              "answer": "AN ANSWER",
+              "aura": true
+            }
+          ]
+        },
+        {
+          "name": "CATEGORY TWO",
+          "clues": [
+            {
+              "type": "chat",
+              "text": "A famous line, shown as a chat message.",
+              "answer": "WHO SAID IT"
+            },
+            {
+              "type": "word",
+              "text": "WORD",
+              "answer": "what the host listens for"
+            },
+            {
+              "type": "text",
+              "text": "Another question.",
+              "answer": "AN ANSWER"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "final": {
+    "category": "HOW MANY?",
+    "question": "A question whose answer is a number.",
+    "answer": 42,
+    "unit": "",
+    "image": null
+  }
+}

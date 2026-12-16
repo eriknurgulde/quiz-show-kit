@@ -1,0 +1,11 @@
+[
+  {
+    "id": "p1",
+    "name": "Player 1",
+    "_help": "id: short and unique. Optional per player: name, city, tz (e.g. \"Europe/Berlin\", shows local time), tagline (intro roast line), gender (\"m\" or \"f\", only used by languages with gendered roasts)."
+  },
+  {
+    "id": "p2",
+    "name": "Player 2"
+  }
+]

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{sounds.title}}</title>
+<link rel="stylesheet" href="/public/style.css">
+<style>
+  body { margin: 0; padding: 16px; line-height: 1.35; font-size: 16px; height: auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; } p { color: var(--muted); margin: 0 0 14px; }
+  h2 { font-size: 14px; letter-spacing: .08em; color: var(--gold); margin: 22px 0 8px; }
+  .row { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--night); margin-bottom: 6px; }
+  .row.missing { opacity: .55; }
+  button { min-height: 46px; border: 0; border-radius: 10px; background: var(--btn); color: var(--cream); font-size: 20px; cursor: pointer; }
+  button:disabled { opacity: .35; cursor: default; }
+  .bad { font-size: 14px; padding: 0 12px; }
+  .bad.on { background: var(--coral); color: #fff; }
+  .name { font-weight: 700; } .use { color: var(--muted); font-size: 14px; }
+  #out { margin-top: 20px; padding: 12px; border-radius: 12px; background: var(--deep); font-family: var(--mono); font-size: 14px; white-space: pre-wrap; min-height: 1.4em; }
+</style></head><body>
+<h1>{{sounds.title}}</h1>
+<p>{{sounds.intro}}</p>
+<div id="list"></div>
+<div id="out"></div>
+<script src="/public/client.js"></script>
+<script>
+'use strict';
+const { esc, t } = QS;
+// [group title key, [[sound name, what-it-is-for key], ...]]; files live under /media (see media/README.md)
+const G = [
+  ['sounds.gGame', [['board-fill', 'sounds.boardFill'], ['ding', 'sounds.ding'], ['buzz-default', 'sounds.buzzDefault'], ['correct', 'sounds.correct'], ['wrong', 'sounds.wrong'], ['timesup', 'sounds.timesup'],
+    ['dd-riser', 'sounds.ddRiser'], ['whoosh', 'sounds.whoosh'], ['tick', 'sounds.tick']]],
+  ['sounds.gFinal', [['final-dim', 'sounds.finalDim'], ['think', 'sounds.think'], ['drumroll', 'sounds.drumroll'], ['fanfare-long', 'sounds.fanfareLong'], ['fanfare-trumpets', 'sounds.fanfareTrumpets'], ['applause', 'sounds.applause']]],
+  ['sounds.gHost', [['laugh', 'sounds.laugh'], ['laugh-short', 'sounds.laughShort'], ['laugh-big', 'sounds.laughBig'], ['cheer', 'sounds.cheer'], ['dd-gain', 'sounds.ddGain'], ['dd-loss', 'sounds.ddLoss'], ['theme-sting', 'sounds.sting']]],
+  ['sounds.gMusic', [['theme', 'sounds.theme'], ['bed', 'sounds.bed']]],
+];
+const bad = new Set(); let cur = null;
+document.getElementById('list').innerHTML = G.map(([g, items]) => `<h2>${esc(t(g))}</h2>` + items.map(([n, u]) =>
+  `<div class="row" id="r-${n}"><button id="p-${n}" onclick="p('${n}')">▶</button><div><div class="name">${n}</div><div class="use">${esc(t(u))} <span class="muted">· ${esc(QS.soundKey(n))}.mp3</span></div></div><button class="bad" id="b-${n}" onclick="tg('${n}')">${esc(t('sounds.bad'))}</button></div>`).join('')).join('');
+// grey out the sounds whose file is not there (the game just stays silent for those)
+for (const [, items] of G) for (const [n] of items) fetch(QS.soundUrl(n), { method: 'HEAD' }).then(r => { if (!r.ok) throw 0; }).catch(() => { document.getElementById('r-' + n).classList.add('missing'); document.getElementById('p-' + n).disabled = true; });
+function p(n) { if (cur) cur.pause(); cur = new Audio(QS.soundUrl(n) + '?v=' + Date.now()); cur.play().catch(e => alert(t('sounds.cantPlay', { msg: e.message }))); }
+function tg(n) { bad.has(n) ? bad.delete(n) : bad.add(n); document.getElementById('b-' + n).classList.toggle('on'); document.getElementById('out').textContent = bad.size ? t('sounds.badList', { list: [...bad].join(', ') }) : ''; }
+</script>
+</body></html>

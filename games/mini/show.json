@@ -1,0 +1,14 @@
+{
+  "logo": "MINI",
+  "logo2": "QUIZ",
+  "group": "THE TRIO",
+  "lang": "en",
+  "theme": "minimal-light",
+  "dailyDouble": {
+    "name": "BONUS",
+    "icon": "★"
+  },
+  "timings": {
+    "wordsPerSecond": 3.5
+  }
+}

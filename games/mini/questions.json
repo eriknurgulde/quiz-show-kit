@@ -1,0 +1,188 @@
+{
+  "_help": "A deliberately odd game: 4 categories x 3 values, then 3 categories x 4 values, no final, 3 players.",
+  "rounds": [
+    {
+      "name": "WARM-UP",
+      "values": [
+        100,
+        200,
+        300
+      ],
+      "categories": [
+        {
+          "name": "COLOURS",
+          "clues": [
+            {
+              "type": "text",
+              "text": "Mixing blue and yellow makes this colour.",
+              "answer": "GREEN"
+            },
+            {
+              "type": "text",
+              "text": "This colour is at the top of a rainbow.",
+              "answer": "RED"
+            },
+            {
+              "type": "text",
+              "text": "Mixing red and white makes this colour.",
+              "answer": "PINK",
+              "aura": true
+            }
+          ]
+        },
+        {
+          "name": "NUMBERS",
+          "clues": [
+            {
+              "type": "text",
+              "text": "A dozen is this many.",
+              "answer": "TWELVE"
+            },
+            {
+              "type": "text",
+              "text": "This is the next prime number after 7.",
+              "answer": "ELEVEN"
+            },
+            {
+              "type": "text",
+              "text": "This is seven times eight.",
+              "answer": "FIFTY-SIX"
+            }
+          ]
+        },
+        {
+          "name": "FIRST LINES",
+          "hint": "NAME THE SPEAKER",
+          "clues": [
+            {
+              "type": "chat",
+              "text": "Elementary, my dear Watson.",
+              "answer": "SHERLOCK HOLMES",
+              "hostNote": "Famous, though never written exactly like this."
+            },
+            {
+              "type": "chat",
+              "text": "I am Groot.",
+              "answer": "GROOT"
+            },
+            {
+              "type": "chat",
+              "text": "May the Force be with you.",
+              "answer": "OBI-WAN KENOBI",
+              "hostNote": "Said by many characters; accept anyone from the saga."
+            }
+          ]
+        },
+        {
+          "name": "ONE WORD",
+          "hint": "SAY IT. SING IT.",
+          "clues": [
+            {
+              "type": "word",
+              "text": "LOVE",
+              "answer": "e.g. \"All You Need Is Love\""
+            },
+            {
+              "type": "word",
+              "text": "DANCE",
+              "answer": "e.g. \"Dancing Queen\""
+            },
+            {
+              "type": "word",
+              "text": "NIGHT",
+              "answer": "e.g. \"A Hard Day's Night\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "FINALE",
+      "values": [
+        250,
+        500,
+        750,
+        1000
+      ],
+      "categories": [
+        {
+          "name": "TINY FACTS",
+          "clues": [
+            {
+              "type": "text",
+              "text": "This is the smallest planet in our solar system.",
+              "answer": "MERCURY"
+            },
+            {
+              "type": "text",
+              "text": "This is the largest country by area.",
+              "answer": "RUSSIA"
+            },
+            {
+              "type": "text",
+              "text": "This metal is liquid at room temperature.",
+              "answer": "MERCURY",
+              "hostNote": "Same answer as the first clue, on purpose."
+            },
+            {
+              "type": "text",
+              "text": "This is the number of strings on a standard guitar.",
+              "answer": "SIX"
+            }
+          ]
+        },
+        {
+          "name": "EVERYDAY",
+          "clues": [
+            {
+              "type": "text",
+              "text": "You brush these twice a day.",
+              "answer": "TEETH"
+            },
+            {
+              "type": "text",
+              "text": "This meal is eaten first in the day.",
+              "answer": "BREAKFAST"
+            },
+            {
+              "type": "text",
+              "text": "A bicycle has this many wheels.",
+              "answer": "TWO"
+            },
+            {
+              "type": "text",
+              "text": "This is the day after Friday.",
+              "answer": "SATURDAY",
+              "aura": true
+            }
+          ]
+        },
+        {
+          "name": "LAST ONES",
+          "clues": [
+            {
+              "type": "text",
+              "text": "This is the last month of the year.",
+              "answer": "DECEMBER"
+            },
+            {
+              "type": "text",
+              "text": "This is the last letter of the English alphabet.",
+              "answer": "Z"
+            },
+            {
+              "type": "text",
+              "text": "This is the last planet from the Sun.",
+              "answer": "NEPTUNE"
+            },
+            {
+              "type": "text",
+              "text": "This is the last number on a standard clock face.",
+              "answer": "TWELVE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

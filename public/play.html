@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>{{play.title}}</title>
+<link rel="stylesheet" href="/public/style.css">
+<style>
+  html, body { height: 100%; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  body { background: linear-gradient(180deg, var(--tile) 0%, var(--ink) 100%); }
+  #app { height: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; padding: max(16px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom)); gap: 14px; }
+  .top { display: flex; justify-content: space-between; align-items: center; } .top b { font-family: var(--display); font-weight: 900; color: var(--gold); font-size: 22px; }
+  .top span { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .08em; }
+  .clue { background: var(--night); border: 2px solid var(--edge); border-radius: 18px; padding: 16px; }
+  .clue.gold { border-color: var(--gold); } .clue.dd { border-color: var(--pink); }
+  .clue small { display: block; font-family: var(--mono); font-weight: 700; font-size: 11px; letter-spacing: .14em; color: var(--sky); margin-bottom: 8px; text-transform: uppercase; }
+  .clue .t { font-family: var(--display); font-weight: 700; font-size: 21px; line-height: 1.3; }
+  .clue .t .w { opacity: 0; } .clue .t .w.on { opacity: 1; }
+  .clue img { width: 100%; max-height: 32vh; object-fit: contain; border-radius: 12px; margin-bottom: 8px; }
+  .clue .big { font-family: var(--display); font-weight: 900; font-size: 54px; color: var(--gold); text-align: center; }
+  .letters { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; } .letters span { width: 30px; height: 30px; border-radius: 7px; background: var(--deep); display: grid; place-items: center; font-family: var(--display); font-weight: 800; color: var(--gold); font-size: 15px; }
+  .mid { flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; min-height: 0; }
+  .buzz { width: min(74vw, 300px); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    font-family: var(--display); font-weight: 900; font-size: 46px; border: 6px solid var(--cream); transition: transform .06s; }
+  .buzz small { font-family: var(--mono); font-weight: 700; font-size: 11px; letter-spacing: .14em; }
+  .buzz.armed { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--gold) 55%, #fff), var(--gold) 45%, var(--gold-deep)); color: var(--on-gold); box-shadow: 0 14px 0 color-mix(in srgb, var(--gold-deep) 65%, #000), 0 0 70px var(--gold-glow); }
+  .buzz.armed:active { transform: translateY(8px); box-shadow: 0 6px 0 color-mix(in srgb, var(--gold-deep) 65%, #000), 0 0 70px var(--gold-glow); }
+  .buzz.sent { background: var(--btn); color: var(--cream); border-color: var(--edge); }
+  .buzz.win { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--mint) 55%, #fff), var(--mint) 55%, color-mix(in srgb, var(--mint) 60%, #000)); color: var(--on-gold); box-shadow: 0 0 80px color-mix(in srgb, var(--mint) 60%, transparent); }
+  .buzz.off { background: var(--night); color: var(--muted); border-color: var(--edge-soft); font-size: 30px; }
+  .buzz.locked { background: var(--night); color: var(--coral); border-color: var(--coral); font-size: 26px; }
+  .msg { font-family: var(--display); font-weight: 800; font-size: 26px; } .sub { color: var(--muted); font-size: 15px; line-height: 1.4; }
+  .ans { font-family: var(--display); font-weight: 900; font-size: 34px; color: var(--gold); }
+  .foot { display: flex; justify-content: space-between; align-items: center; } .foot span { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .1em; }
+  .foot b { font-family: var(--mono); font-size: 30px; color: var(--gold); } .foot b.neg { color: var(--coral); }
+  .inp { width: 100%; text-align: center; font-family: var(--display); font-weight: 900; font-size: 50px; padding: 14px; border-radius: 18px; background: var(--deep); color: var(--cream); border: 3px solid var(--gold); }
+  .inp.dd { border-color: var(--pink); }
+  .chips { display: flex; gap: 8px; width: 100%; } .chips button { flex: 1; padding: 14px 0; border-radius: 14px; background: var(--night); border: 1px solid var(--edge); font-family: var(--mono); font-weight: 700; }
+  .go { width: 100%; padding: 20px; border-radius: 999px; font-family: var(--display); font-weight: 800; font-size: 19px; background: var(--gold); color: var(--on-gold); }
+  .go.dd { background: var(--dd); color: #fff; } .go:disabled { opacity: .4; }
+  .err { color: var(--coral); font-weight: 700; min-height: 18px; text-align: center; }
+  .list { width: 100%; text-align: left; } .list div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-family: var(--display); font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="app"><div class="mid"><div class="msg">{{play.connecting}}</div></div></div>
+<script src="/public/client.js"></script>
+<script>
+'use strict';
+const { esc, fmt, t, h } = QS;
+let ID = QS.qs.get('id'), T = QS.qs.get('t');
+try { if (ID && T) localStorage.setItem('qsk-login', JSON.stringify({ ID, T })); else { const s = JSON.parse(localStorage.getItem('qsk-login') || 'null'); if (s) { ID = s.ID; T = s.T; } } } catch {}
+const app = document.getElementById('app');
+if (!ID || !T) app.innerHTML = `<div class="mid"><div class="msg">${esc(t('play.openLink'))}</div></div>`;
+
+let V = null, me = null, clock = QS.revealClock(), buzzedSeg = null, lastRtt = null, offset = 0, lastKey = '', draft = {};
+async function submit(url, payload) { const r = await QS.post(url, { id: ID, t: T, ...payload }); const e = document.getElementById('err'); if (e) e.textContent = r.ok ? '' : (r.error || t('play.error')); }
+const name = id => (V.players.find(p => p.id === id) || {}).name || '';
+
+async function buzz() {
+  if (!V || !['clue', 'answering'].includes(V.phase) || !V.clue) return;
+  const k = V.clue; if (k.locked.includes(ID) || buzzedSeg === k.id + ':' + k.seg || (k.queue || []).some(q => q.id === ID)) return;
+  const elapsed = clock.elapsed();
+  buzzedSeg = k.id + ':' + k.seg; if (navigator.vibrate) navigator.vibrate(30);
+  draw();
+  QS.post('/api/buzz', { id: ID, t: T, clueId: k.id, seg: k.seg, elapsed });
+}
+
+function render(v, recvAt) {
+  const prev = V; V = v; me = v.players.find(p => p.id === ID) || v.self; document.title = v.show.logo + ' · ' + t('play.title'); offset = v.now - Date.now();
+  clock.sync(v.clue, recvAt);
+  if (v.phase === 'answering' && v.clue && v.clue.winner && v.clue.winner.id === ID && (!prev || prev.phase !== 'answering') && navigator.vibrate) navigator.vibrate([80, 40, 80]);
+  draw();
+}
+
+function wordsHtml(k, n) { return k.words.map((w, i) => `<span class="w ${i < n ? 'on' : ''}">${esc(w)}</span>`).join(' '); }
+const hintWords = (hh, gap) => !/\s{3}/.test(hh) ? esc(hh) : hh.split(/\s{2,}/).map(w => `<span style="white-space:nowrap;margin:0 ${gap}px">${esc(w)}</span>`).join(' ');
+function clueCard(k, cls = '', all = false) {
+  if (!k) return '';
+  const n = all ? k.words.length : clock.visible(k, V.settings.wps);
+  let inner = '';
+  if (k.type === 'word') inner = `<div class="big">${esc(k.words.join(' '))}</div>`;
+  else if (k.type === 'image' || k.type === 'sticker') inner = `<img src="${esc(k.image)}">${k.words.join(' ').trim() ? `<div class="t">${esc(k.words.join(' '))}</div>` : ''}`;
+  else inner = `<div class="t" id="ctext">${wordsHtml(k, n)}</div>`;
+  const letters = k.letters ? `<div class="letters">${[...k.letters].map(l => `<span>${esc(l)}</span>`).join('')}</div>` : '';
+  const hint = k.hint ? `<div class="t" style="color:var(--gold);font-weight:800;letter-spacing:1px;margin-top:8px">💡 ${hintWords(k.hint, 6)}</div>` : '';
+  return `<div class="clue ${cls}"><small>${esc(k.cat)} · ${k.value}${k.type === 'chat' ? ' · ' + esc(t('play.whoWrote')) : ''}</small>${inner}${letters}${hint}</div>`;
+}
+// quick-add chips for wagers: the round's smallest and largest tile values
+function chipValues() { const r = V.rounds[V.round - 1]; const vs = r ? r.values : [100, 500]; return [vs[0], vs[vs.length - 1]]; }
+
+function draw() {
+  if (!V || !me) return;
+  const v = V, k = v.clue, DD = QS.ddName(v), top = `<div class="top"><b>${esc(v.show.logo)}</b><span>${esc(me.name)}${me.city ? ' · ' + esc(me.city) : ''}</span></div>`;
+  const foot = `<div class="foot"><span>${esc(t('play.yourScore'))}</span><b class="${me.score < 0 ? 'neg' : ''}">${me.score == null ? '???' : fmt(me.score)}</b></div>`;
+  let mid = '';
+  const key = [v.phase, k && k.id, k && k.seg, k && k.winner && k.winner.id, k && JSON.stringify(k.queue), k && k.locked.length, buzzedSeg, v.dd && v.dd.wager, v.dd && v.dd.player, v.final && v.final.myWager, v.final && v.final.myAnswer, v.final && v.final.step, v.final && v.final.answer, me.score, v.scoresHidden, v.control, v.show.full, me.name, v.self && v.self.in].join('|');
+  if (key === lastKey) return; // nothing that matters to this phone changed (keeps typed input + focus)
+  lastKey = key;
+  const chips = () => { const [a, b] = chipValues(); return [a, b]; };
+  if (v.flex && v.self && !v.self.in) mid = `<div class="mid"><div class="msg">${esc(t('play.notIn'))}</div><div class="sub">${esc(v.phase === 'lobby' ? t('play.notInLobby') : t('play.notInGame'))}</div></div>`;
+  else if (v.phase === 'lobby' && v.show.playersPickNames) mid = `<div class="mid"><div class="msg">${esc(v.show.teams ? t('play.teamName') : t('play.yourName'))}</div><div class="sub">${esc(t('play.nameHelp'))}</div>
+      <input class="inp" id="nm" maxlength="16" autocomplete="off" placeholder="${esc(t('play.namePlaceholder'))}" style="text-transform:uppercase;font-size:30px" value="${esc(draft.name ?? (me.named ? me.name : ''))}">
+      <button class="go" id="saveName">${esc(t('play.saveName'))}</button><div class="err" id="err"></div><div class="sub">${esc(t('play.nameNow'))} <b class="gold">${esc(me.name)}</b> · ${esc(t('play.nameChange'))}</div></div>`;
+  else if (v.phase === 'lobby') mid = `<div class="mid"><div class="msg">${esc(t('play.inGame'))}</div><div class="sub">${h('play.soon')}</div></div>`;
+  else if (v.phase === 'board') mid = `<div class="mid"><div class="msg">${esc(v.control === ID ? t('play.youPick') : (v.control ? t('play.picks', { name: name(v.control) }) : t('play.boardOpen')))}</div><div class="sub">${esc(t('play.sayAloud'))}</div><div class="buzz off">${esc(t('play.wait'))}</div></div>`;
+  else if (v.phase === 'clue') {
+    const locked = k.locked.includes(ID), sent = buzzedSeg === k.id + ':' + k.seg;
+    mid = clueCard(k) + `<div class="mid">${locked ? `<div class="buzz locked">${h('play.alreadyAnswered')}</div>` : sent ? `<div class="buzz sent">${esc(t('play.waiting'))}<small>${esc(t('play.whoFirst'))}</small></div>` : `<button class="buzz armed" id="bz">${esc(t('play.buzz'))}<small>${esc(t('play.textFreezes'))}</small></button>`}</div>`;
+  }
+  else if (v.phase === 'answering') {
+    const mine = k.winner.id === ID, q = (k.queue || []).filter(x => !x.out), pos = q.findIndex(x => x.id === ID), locked = k.locked.includes(ID);
+    let btn;
+    if (mine) btn = `<div class="buzz win">${h('play.yourAnswer')}<small>${esc(t('play.micOn'))}</small></div>`;
+    else if (locked) btn = `<div class="buzz locked">${h('play.alreadyAnswered')}</div>`;
+    else if (pos >= 0) btn = `<div class="buzz sent">#${pos + 1}<small>${esc(t('play.inQueue'))}</small></div><div class="sub">${esc(t('play.answeringQueue', { name: name(k.winner.id) }))}</div>`;
+    else btn = `<button class="buzz armed" id="bz">${esc(t('play.buzz'))}<small>${esc(t('play.joinQueue'))}</small></button><div class="sub">${esc(t('play.answeringShort', { name: name(k.winner.id) }))}</div>`;
+    mid = clueCard(k, mine ? 'gold' : '') + `<div class="mid">${btn}</div>`;
+  }
+  else if (v.phase === 'reveal') {
+    const r = v.result || {};
+    mid = `<div class="mid"><div class="sub">${esc(k.cat)} · ${k.value}</div><div class="ans">${esc(k.answer)}</div><div class="msg ${r.kind === 'correct' ? 'mint' : 'muted'}">${r.kind === 'correct' ? (r.id === ID ? esc(t('play.credited', { n: r.delta })) : esc(name(r.id)) + ' +' + r.delta) : esc(t('play.nobody'))}</div></div>`;
+  }
+  else if (v.phase === 'dd-intro') {
+    if (v.dd.player === ID) {
+      const done = v.dd.wager != null, [c1, c2] = chips();
+      mid = `<div class="mid"><div class="disp dd-text" style="font-size:38px;font-weight:900">${esc(DD)}</div><div class="sub">${h('play.ddPrompt', { cat: k.cat, value: k.value })}</div>
+        <input class="inp dd" id="w" type="number" inputmode="numeric" min="0" max="${v.dd.max}" placeholder="0–${v.dd.max}" value="${done ? v.dd.wager : (draft.dd ?? '')}">
+        <div class="chips"><button data-add="${c1}">+${c1}</button><button data-add="${c2}">+${c2}</button><button data-all="${v.dd.max}" style="color:var(--pink)">${esc(t('play.allIn'))}</button></div>
+        <button class="go dd" id="send">${esc(done ? t('play.wagerSet', { w: v.dd.wager }) : t('play.placeWager'))}</button><div class="err" id="err"></div></div>`;
+    } else mid = `<div class="mid"><div class="disp dd-text" style="font-size:38px;font-weight:900">${esc(DD)}</div><div class="msg">${esc(t('play.ddOther', { name: name(v.dd.player) }))}</div><div class="sub">${esc(t('play.ddOnly', { name: name(v.dd.player) }))}</div></div>`;
+  }
+  else if (v.phase === 'dd-clue') mid = clueCard(k, 'dd', true) + `<div class="mid"><div class="msg">${esc(v.dd.player === ID ? t('play.answerAloud') : t('play.isAnswering', { name: name(v.dd.player) }))}</div>${v.dd.player === ID ? `<div class="sub">${esc(t('play.yourWager', { w: v.dd.wager }))}</div>` : ''}</div>`;
+  else if (v.phase === 'dd-reveal') { const r = v.result; mid = `<div class="mid"><div class="ans">${esc(k.answer)}</div><div class="disp dd-text" style="font-size:40px;font-weight:900">${esc(QS.ddResult(v, r.delta))}</div><div class="sub">${esc(name(r.id))}</div></div>`; }
+  else if (v.phase === 'final-intro') {
+    const f = v.final, done = f.myWager != null, [c1, c2] = chips(), pct = Math.round((v.show.finalCloseRatio || 0) * 100);
+    mid = `<div class="mid"><div class="disp gold" style="font-size:36px;font-weight:900">${esc(t('play.finalTitle'))}</div><div class="sub">${h('play.finalIntro', { cat: f.category, max: f.maxWager, pct })}</div>
+      <input class="inp" id="w" type="number" inputmode="numeric" min="0" max="${f.maxWager}" placeholder="0–${f.maxWager}" value="${done ? f.myWager : (draft.final ?? '')}">
+      <div class="chips"><button data-add="${c1}">+${c1}</button><button data-add="${c2}">+${c2}</button><button data-all="${f.maxWager}">${esc(t('play.all'))}</button></div>
+      <button class="go" id="send">${esc(done ? t('play.wagerSet', { w: f.myWager }) : t('play.place'))}</button><div class="err" id="err"></div></div>`;
+  }
+  else if (v.phase === 'final-question') {
+    const f = v.final, done = f.myAnswer != null;
+    mid = `<div class="clue gold"><small>${esc(t('play.finalLabel', { cat: f.category }))}</small>${f.image ? `<img src="${esc(f.image)}">` : ''}<div class="t">${esc(f.question)}</div></div>
+      <div class="mid"><div class="disp gold" id="fsec" style="font-size:32px">${f.seconds}</div><input class="inp" id="w" inputmode="decimal" placeholder="${esc(f.unit ? t('play.answerPlaceholderUnit', { unit: f.unit.trim() }) : t('play.answerPlaceholder'))}" value="${done ? esc(f.myAnswer) : (draft.answer ?? '')}">
+      <button class="go" id="send">${esc(done ? t('play.answerSet', { a: f.myAnswer }) : t('play.send'))}</button><div class="err" id="err"></div></div>`;
+  }
+  else if (v.phase === 'final-reveal' || v.phase === 'winner') {
+    const f = v.final, r = f.revealed.find(x => x.id === ID);
+    const res = r && r.kind ? (r.delta == null ? (r.kind === 'closest' ? t('play.x2') : r.kind === 'close' ? t('play.x1') : t('play.miss')) : (r.delta >= 0 ? '+' : '−') + Math.abs(r.delta)) : '';
+    mid = `<div class="mid"><div class="disp gold" style="font-size:34px;font-weight:900">${esc(v.phase === 'winner' ? t('play.results') : t('play.finalTitle'))}</div>${f.answer != null ? `<div class="ans">${fmt(Number(f.answer))}${esc(f.unit || '')}</div>` : `<div class="sub">${esc(t('play.lookScreen'))}</div>`}
+      ${r && !r.kind ? `<div class="msg">${esc(t('play.you', { a: r.answer ?? '—' }))}</div>` : ''}${r && r.kind ? `<div class="msg ${r.kind === 'miss' ? 'coral' : 'mint'}">${esc(t('play.youResult', { a: r.answer ?? '—', r: res }))}</div>` : ''}
+      ${v.phase === 'winner' && v.scoresHidden ? `<div class="sub">${esc(t('play.resultsOnScreen'))}</div>` : ''}
+      ${v.phase === 'winner' && !v.scoresHidden ? `<div class="list">${[...v.players].sort((a, b) => b.score - a.score).map((p, i) => `<div><span>${i + 1}. ${esc(p.name)}</span><span class="gold">${fmt(p.score)}</span></div>`).join('')}</div>` : ''}</div>`;
+  }
+  app.innerHTML = top + mid + foot;
+  const bz = document.getElementById('bz'); if (bz) bz.addEventListener('pointerdown', e => { e.preventDefault(); buzz(); });
+  const nm = document.getElementById('nm');
+  if (nm) {
+    nm.addEventListener('input', () => { draft.name = nm.value; });
+    const save = async () => { if (!nm.value.trim()) return; const r = await QS.post('/api/name', { id: ID, t: T, name: nm.value }); const e = document.getElementById('err'); if (r.ok) { draft.name = undefined; nm.blur(); } else if (e) e.textContent = r.error || t('play.error'); };
+    document.getElementById('saveName').onclick = save; nm.addEventListener('keydown', e => { if (e.key === 'Enter') save(); });
+  }
+  const w = document.getElementById('w'), send = document.getElementById('send');
+  if (w) {
+    const slot = v.phase === 'dd-intro' ? 'dd' : v.phase === 'final-intro' ? 'final' : 'answer';
+    w.addEventListener('input', () => { draft[slot] = w.value; });
+    w.addEventListener('keydown', e => { if (e.key === 'Enter') send.click(); });
+    app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { w.value = Math.min(Number(w.max || 1e9), (Number(w.value) || 0) + Number(b.dataset.add)); draft[slot] = w.value; });
+    app.querySelectorAll('[data-all]').forEach(b => b.onclick = () => { w.value = b.dataset.all; draft[slot] = w.value; });
+    send.onclick = () => {
+      if (w.value === '') return;
+      if (v.phase === 'dd-intro') submit('/api/dd-wager', { wager: Number(w.value) });
+      else if (v.phase === 'final-intro') submit('/api/final-wager', { wager: Number(w.value) });
+      else submit('/api/final-answer', { value: w.value });
+    };
+  }
+}
+
+// word reveal + countdowns
+let lastN = -1;
+function loop() {
+  requestAnimationFrame(loop);
+  if (!V) return;
+  if (V.phase === 'clue' && V.clue && (V.clue.type === 'text' || V.clue.type === 'chat')) {
+    const n = clock.visible(V.clue, V.settings.wps);
+    if (n !== lastN) { const el = document.getElementById('ctext'); if (el) el.querySelectorAll('.w').forEach((w, i) => w.classList.toggle('on', i < n)); lastN = n; }
+  } else lastN = -1;
+  const fs = document.getElementById('fsec');
+  if (fs && V.final && V.final.endsAt) fs.textContent = Math.max(0, Math.ceil((V.final.endsAt - (Date.now() + offset)) / 1000));
+}
+requestAnimationFrame(loop);
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); buzz(); } });
+
+// keep the screen awake + measure ping (the host panel and the intro roast show it)
+let wake = null;
+async function keepAwake() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch {} }
+document.addEventListener('pointerdown', keepAwake); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+setInterval(async () => { const t0 = performance.now(); try { await QS.post('/api/ping', { id: ID, t: T, rtt: lastRtt }); lastRtt = Math.round(performance.now() - t0); } catch {} }, 3000);
+
+if (ID && T) QS.connect({ role: 'player', id: ID, t: T }, render, ok => { if (!ok && !V) app.innerHTML = `<div class="mid"><div class="msg">${esc(t('play.noConnection'))}</div><div class="sub">${esc(t('play.reconnecting'))}</div></div>`; });
+</script>
+</body>
+</html>
